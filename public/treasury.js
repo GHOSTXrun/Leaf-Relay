@@ -1,4 +1,11 @@
-const policy = null;
+const policy = {
+  rewardsBps: 4000,
+  lockDays: 365,
+  mint: null,
+  rewardsWallet: null,
+  buybackWallet: null,
+  lockBeneficiary: null
+};
 const batches = [];
 
 const addressPattern = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
@@ -22,15 +29,13 @@ function renderPolicy(){
   const valid = addresses.every(([,value]) => addressPattern.test(value ?? '')) &&
     Number.isInteger(policy?.rewardsBps) && policy.rewardsBps > 0 && policy.rewardsBps < 10000 &&
     Number.isInteger(policy?.lockDays) && policy.lockDays > 0;
+  $('rewards-policy').textContent = (policy.rewardsBps/100) + '% of creator fees allocated to the treasury will support verified community contributions, such as organizing relays and submitting actionable feedback.';
+  $('locks-policy').textContent = ((10000-policy.rewardsBps)/100) + '% will fund buybacks. Each batch of repurchased tokens has a ' + policy.lockDays + '-day lock policy.';
   if(!valid){
-    $('treasury-status').textContent = 'Pending activation. The treasury policy has yet to be published.';
-    $('rewards-policy').textContent = 'A portion of creator fees will fund community rewards.';
-    $('locks-policy').textContent = 'A portion of creator fees will fund LEAFUP purchases and time locks.';
+    $('treasury-status').textContent = 'Pending activation. The launch policy is set. The token and treasury addresses are pending.';
     return false;
   }
-  $('treasury-status').textContent = 'Treasury policy published.';
-  $('rewards-policy').textContent = (policy.rewardsBps/100) + '% of the planned allocation funds community rewards.';
-  $('locks-policy').textContent = ((10000-policy.rewardsBps)/100) + '% funds buybacks with a ' + policy.lockDays + '-day lock policy.';
+  $('treasury-status').textContent = 'Treasury policy and addresses published.';
   for(const [label,address] of addresses){
     const item = document.createElement('li');
     appendLink(item,label,'address',address);
