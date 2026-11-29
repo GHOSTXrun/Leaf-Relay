@@ -47,13 +47,19 @@ export async function marketSnapshot(env, load = fetch, clock = Date.now) {
   });
 }
 
-export async function holderSnapshot(env, load = fetch, clock = Date.now) {
+const holderPageSize = 20;
+const holderBrowseLimit = 10_000;
+
+export async function holderSnapshot(env, load = fetch, clock = Date.now, offset = 0) {
+  if (!Number.isSafeInteger(offset) || offset<0 || offset>=holderBrowseLimit || offset%holderPageSize!==0) {
+    return {status:"invalid-page"};
+  }
   const mint = env.PUMPFUN_MINT || '';
   if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(mint)) return { status: 'prelaunch' };
   if (!env.BIRDEYE_API_KEY) return { status: 'awaiting-data', mint };
-  return cachedMarketFeed('holders:'+mint, mint, clock, async () => {
+  return cachedMarketFeed('holders:'+mint+':'+offset, mint, clock, async () => {
     const url = new URL('https://public-api.birdeye.so/defi/v3/token/holder');
-    url.search = new URLSearchParams({ token_address:mint, mode:'wallet', offset:'0', limit:'20' });
+    url.search = new URLSearchParams({ address:mint, mode:'wallet', offset:String(offset), limit:String(holderPageSize) });
     const result = await load(url, {
       headers: { 'X-API-KEY': env.BIRDEYE_API_KEY, 'x-chain': 'solana' },
       signal: AbortSignal.timeout(8000),
@@ -69,9 +75,11 @@ export async function holderSnapshot(env, load = fetch, clock = Date.now) {
           !Number.isFinite(row?.ui_amount) || row.ui_amount<=0) continue;
       if (!unique.has(row.owner)) unique.set(row.owner,row.ui_amount);
     }
-    if (data.holder>0 && !unique.size) throw new Error('Holder rows unavailable');
-    const wallets = [...unique].sort((a,b)=>b[1]-a[1]).slice(0,20)
+    if (data.items.length>0 && !unique.size) throw new Error('Holder rows unavailable');
+    const wallets = [...unique].sort((a,b)=>b[1]-a[1]).slice(0,holderPageSize)
       .map(([address,balance])=>({address,balance}));
-    return { holders:data.holder, wallets };
+    const end = offset + holderPageSize;
+    return {holders:data.holder,wallets,offset,pageSize:holderPageSize,browseLimit:holderBrowseLimit,
+      nextOffset:end<Math.min(data.holder,holderBrowseLimit)&&data.items.length===holderPageSize?end:null};
   });
 }

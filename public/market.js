@@ -68,16 +68,26 @@ function render(data) {
   $('market-check').hidden = false;
 }
 
+let holderOffset=0, holderNext=null, holderPageSize=20, holderBusy=false;
+const holderPrevButton=$('holders-prev'), holderNextButton=$('holders-next');
+function updateHolderButtons(){
+  holderPrevButton.disabled=holderBusy||holderOffset===0;
+  holderNextButton.disabled=holderBusy||holderNext===null;
+}
+holderPrevButton.onclick=()=>loadHolders(Math.max(0,holderOffset-holderPageSize));
+holderNextButton.onclick=()=>{if(holderNext!==null)loadHolders(holderNext);};
+
 function renderHolders(data) {
   const label = data.status==='stale' ? 'Showing the last available holder snapshot' : statuses[data.status];
   $('holder-state').textContent = label;
   if (!Array.isArray(data.wallets) || !Number.isSafeInteger(data.holders)) return;
+  holderOffset=data.offset;holderNext=data.nextOffset;holderPageSize=data.pageSize;
   $('market-holders').textContent = count.format(data.holders);
   if (data.status==='live' && lastHolders!==null && data.holders>lastHolders) playBreeze();
   lastHolders = data.holders;
   const rows = data.wallets.map(({address,balance},index)=>{
     const tr = document.createElement('tr');
-    tr.insertCell().textContent = String(index+1);
+    tr.insertCell().textContent = count.format(data.offset+index+1);
     const link = document.createElement('a');
     link.href = 'https://explorer.solana.com/address/' + encodeURIComponent(address);
     link.textContent = address.slice(0,6)+'…'+address.slice(-6);
@@ -89,6 +99,9 @@ function renderHolders(data) {
   });
   $('holder-rows').replaceChildren(...rows);
   $('holder-table').hidden = !rows.length;
+  $('holder-pager').hidden = !rows.length && !data.offset;
+  const limit=data.holders>data.browseLimit?' (first '+count.format(data.browseLimit)+' available)':'';
+  $('holder-page').textContent=(rows.length?count.format(data.offset+1)+'–'+count.format(data.offset+rows.length)+' of ':'')+count.format(data.holders)+limit;
   if (data.status==='live') $('holder-state').textContent = rows.length ? 'Ranked by token balance' : 'No holder wallets yet';
 }
 
@@ -128,12 +141,22 @@ async function loadFeed(path, renderFeed, fallback) {
   }
 }
 
+async function loadHolders(offset) {
+  if(holderBusy)return;
+  holderBusy=true;updateHolderButtons();
+  try {
+    await loadFeed('/api/holders?offset='+offset,renderHolders,lastHolders===null?'unavailable':'stale');
+  } finally {
+    holderBusy=false;updateHolderButtons();
+  }
+}
+
 async function poll() {
   try {
     if (document.hidden) return;
     await Promise.all([
       loadFeed('/api/market',render,$('market-check').hidden ? 'unavailable' : 'stale'),
-      loadFeed('/api/holders',renderHolders,lastHolders===null ? 'unavailable' : 'stale')
+      loadHolders(holderOffset)
     ]);
   } finally {
     setTimeout(poll,60_000);

@@ -82,6 +82,6 @@ The Worker serves the public ledger and uses no signing keys. Community game par
 
 ## Market flight
 
-The live homepage visualizes market cap as leaf height on a logarithmic scale. Gust count is the current wallet-level holder count from Birdeye. The same feed backs the 20-address holder ranking. Your Birdeye plan must allow Token Overview and Token Holder (wallet mode). Short changes in holder count affect the gust animation; only market cap changes the height. The manual multiplayer game lives at `/relay`. Existing flight and invitation links still open the practice flight.
+The live homepage visualizes market cap as leaf height on a logarithmic scale. Gust count is the current wallet-level holder count from Birdeye. The same feed powers the paginated holder ranking. The provider allows browsing up to 10,000 ranked wallets. The gust count still uses the total wallet count. Your Birdeye plan must allow Token Overview and Token Holder (wallet mode). Short changes in holder count affect the gust animation; only market cap changes the height. The manual multiplayer game lives at `/relay`. Existing flight and invitation links still open the practice flight.
 
 Before launch the dashboard displays a waiting state. In the Cloudflare Worker, configure the Solana mint as `PUMPFUN_MINT` and add `BIRDEYE_API_KEY` as a Worker secret. No key is sent to browsers. Market snapshots refresh at most every five minutes per active Worker instance, and the dashboard labels previously fetched data as stale when a refresh fails.

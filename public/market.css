@@ -126,3 +126,5 @@
   .market-drifters i {animation:none;opacity:.45}
   .market-scene.wind-pulse .market-wind-field i {animation:none;opacity:.42}
 }
+
+.holder-pager{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0;font-size:.82rem;color:var(--muted)}

@@ -37,14 +37,17 @@ test('holder list ranks wallet balances and drops malformed or mismatched rows',
   const low='11111111111111111111111111111111';
   const high='TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA';
   const result=await holderSnapshot({PUMPFUN_MINT:mint,BIRDEYE_API_KEY:'test-key'},async url=>{
-    assert.equal(url.searchParams.get('token_address'),mint);
+    assert.equal(url.searchParams.get('address'),mint);
     assert.equal(url.searchParams.get('mode'),'wallet');
     assert.equal(url.searchParams.get('limit'),'20');
+    assert.equal(url.searchParams.get('offset'),'20');
     return Response.json({success:true,data:{holder:50,items:[
       {mint,owner:low,ui_amount:4},{mint,owner:high,ui_amount:99},
       {mint,owner:low,ui_amount:4},{mint:'another-token',owner:high,ui_amount:200}
     ]}});
-  },()=>20_000);
+  },()=>20_000,20);
+  assert.equal(result.offset,20);
+  assert.deepEqual(await holderSnapshot({},undefined,undefined,10_000),{status:'invalid-page'});
   assert.equal(result.holders,50);
   assert.deepEqual(result.wallets,[{address:high,balance:99},{address:low,balance:4}]);
 });

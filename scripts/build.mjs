@@ -23,7 +23,11 @@ export default { async fetch(request, env) {
       return response({mint: /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(mint) ? mint : null});
     }
     if (path === '/api/market' && request.method === 'GET') return response(await marketSnapshot(env));
-    if (path === '/api/holders' && request.method === 'GET') return response(await holderSnapshot(env));
+    if (path === '/api/holders' && request.method === 'GET') {
+      const offset = Number(new URL(request.url).searchParams.get('offset')||0);
+      const page = await holderSnapshot(env,undefined,undefined,offset);
+      return response(page,page.status==='invalid-page'?400:200);
+    }
     if (path.startsWith('/api/')) return await api(request,env.DB);
     if (!['GET','HEAD'].includes(request.method)) return new Response(null,{status:405});
     const params = new URL(request.url).searchParams;
