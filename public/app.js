@@ -230,6 +230,25 @@ async function loadCollection(reset){
   finally{if(generation===archiveGeneration){archiveBusy=false;$('more').disabled=false;}}
 }
 $('more').onclick=()=>loadCollection(!archiveCursor);
+const specimenLog=node('details','feed');
+const specimenLogTitle=node('summary','','Relay log');
+const specimenLogRows=node('ol');
+specimenLog.append(specimenLogTitle,specimenLogRows);
+$('specimen').append(specimenLog);
+
+function renderSpecimenLog(flight, events){
+  specimenLog.open=false;
+  specimenLogTitle.textContent=events.length<flight.gusts
+    ? 'Relay log ('+events.length+' of '+flight.gusts+' gusts shown)'
+    : 'Relay log ('+flight.gusts+' '+(flight.gusts===1?'gust':'gusts')+')';
+  const rows=events.map(event=>{
+    const row=node('li','log-row');
+    row.value=event.step;
+    row.append(node('span','','Gust '+event.step+' · '+event.name),node('time','',flightTime(event.at-flight.started)));
+    return row;
+  });
+  specimenLogRows.replaceChildren(...rows);
+}
 async function openSpec(id){
   const token=++specToken;
   try{
@@ -237,6 +256,7 @@ async function openSpec(id){
     if(!data.flight.landed){navigate('deck');toast('Flight '+serial(id)+' is airborne. Send a gust to take your turn.');return;}
     $('spec-title').textContent='Flight '+serial(id);await drawSpecimen($('print'),data.flight,data.events);
     if(token!==specToken)return;
+    renderSpecimenLog(data.flight,data.events);
     compiled=id;if(!$('specimen').open)$('specimen').showModal();
   }catch(e){toast(e.message);}
 }
