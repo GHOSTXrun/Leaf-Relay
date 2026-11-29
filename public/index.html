@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#11130f"><meta name="description" content="One red leaf. One shared sky. Send a gust and pass the next turn to someone else.">
+<meta name="theme-color" content="#f4eee3"><meta name="description" content="One red leaf. One shared sky. Send a gust and pass the next turn to someone else.">
 <meta property="og:title" content="Leaf Relay — Keep it aloft"><meta property="og:image" content="https://leafup-airfield.jfj22342.workers.dev/assets/leaf-relay-logo.jpg"><meta property="og:description" content="One red leaf. One shared sky. Take your turn.">
 <title>Leaf Relay — One shared wind relay</title><link rel="icon" type="image/jpeg" href="/assets/leaf-relay-logo.jpg"><link rel="stylesheet" href="/style.css">
 </head>
@@ -14,20 +14,21 @@
 </div></header>
 <main>
 <section id="deck">
-<div class="section-bar"><span><span class="icon" data-icon="radar"></span> AIRFIELD <b>/</b> <strong>FLIGHT DECK</strong></span><span class="flight-id">FLIGHT <strong id="flight-id">0001</strong></span></div>
+<div class="relay-hero"><div class="hero">
+<div class="eyebrow"><span class="signalmark"><i></i><i></i><i></i><i></i></span> LIVE MULTIPLAYER GAME</div>
+<h1>Keep the leaf<br><em>in the air.</em></h1>
+<p>Send a gust to lift the shared maple leaf. Invite another pilot to keep it flying.</p>
+<div class="actions"><button class="gust" id="gust" disabled><span class="icon" data-icon="wind"></span><span id="gust-text">Send a gust</span></button><button class="share" id="share" aria-label="Share flight link" title="Share flight link"><span class="icon" data-icon="link"></span></button></div>
+<span class="key-hint"><span class="desktop-hint"><kbd>SPACE</kbd> to send wind</span><span class="touch-hint">Swipe up on the flight panel</span></span>
+</div>
+<div class="flight-panel"><div class="section-bar"><span><span class="icon" data-icon="radar"></span> AIRFIELD <b>/</b> <strong>FLIGHT DECK</strong></span><span class="flight-id">FLIGHT <strong id="flight-id">0001</strong></span></div>
 <div class="scene" id="scene">
 <canvas id="sky" aria-hidden="true"></canvas><div class="scene-grid"></div>
-<div class="hero">
-<div class="eyebrow"><span class="signalmark"><i></i><i></i><i></i><i></i></span> GLOBAL WIND RELAY</div>
-<h1>Keep it<br><em>aloft.</em></h1>
-<p>Keep one shared maple leaf in the air. Send a gust, then invite someone to take the next turn.</p>
-<div class="actions"><button class="gust" id="gust" disabled><span class="icon" data-icon="wind"></span><span id="gust-text">Send a gust</span></button><button class="share" id="share" aria-label="Share flight link" title="Share flight link"><span class="icon" data-icon="link"></span></button></div>
-<span class="key-hint"><span class="desktop-hint"><kbd>SPACE</kbd> to send wind</span><span class="touch-hint">Swipe up to send wind</span></span>
-</div>
 <div id="tracker"><div class="orbit"></div><img id="leaf" src="/assets/maple.webp" alt="The relay's red maple leaf" draggable="false"></div>
 <div class="alt-scale" aria-hidden="true"><span>100</span><span>75</span><span>50</span><span>25</span><span>0 M</span></div>
 <div class="stage-label" id="stage-label"><i></i><span>ON STANDBY</span></div>
 </div>
+</div></div>
 <div class="instruments">
 <div class="meter status-meter"><div class="meter-label"><span class="icon" data-icon="pulse"></span> FLIGHT STATUS</div><div class="meter-val status-val" id="flight-status">Standby</div><div class="meter-extra" id="flight-note">Waiting for the first gust</div></div>
 <div class="meter"><div class="meter-label"><span class="icon" data-icon="timer"></span> AIRTIME</div><div class="meter-val" id="airtime">00:00:00</div><div class="meter-extra">Time above ground</div></div>
@@ -37,22 +38,20 @@
 <button type="button" id="shared-specimen" class="quiet-button" hidden>View shared flight specimen</button><div class="below"><section class="feed"><div class="panel-head"><h2><span class="icon" data-icon="activity"></span> Relay log</h2><span class="quiettag">THIS FLIGHT</span></div><ul id="feed"></ul></section>
 <section class="spec-entry"><div class="panel-head"><h2><span class="icon" data-icon="book"></span> Herbarium</h2><button id="browse" class="text-button">View archive</button></div><div class="archive-peek" id="archive-peek"><img alt="" src="/assets/maple.webp"><span>Every landed leaf becomes a specimen.</span></div><p class="meter-extra" id="tree-count"></p></section></div>
 <section class="relay-guide" aria-labelledby="relay-guide-title">
-  <div>
     <h2 id="relay-guide-title">How to play</h2>
     <ol class="relay-steps">
       <li><strong>Lift the leaf</strong><p>Tap Send a gust, press Space, or swipe up on the flight deck.</p></li>
       <li><strong>Pass the wind</strong><p>Choose Invite a pilot. A second player opens the link and sends a gust before the timer runs out. The same pilot cannot take two turns in a row.</p></li>
       <li><strong>Keep the flight</strong><p>When the leaf lands, open its specimen in the Herbarium. See who took each turn, then save or share the illustrated PNG.</p></li>
     </ol>
-  </div>
-  <div class="relay-story">
+</section>
+<section class="relay-story">
     <img src="/assets/leaf-relay-logo.jpg" width="1024" height="1024" loading="lazy" alt="">
     <div>
       <h2>One flight grows the tree</h2>
       <p>Every landing adds a leaf to the community tree. A new pilot who arrives through an invite counts toward the next milestone after their first gust.</p>
       <button type="button" class="quiet-button" id="community-tree-link">Explore the community tree</button>
     </div>
-  </div>
 </section>
 <section class="relay-treasury" aria-labelledby="relay-treasury-title">
   <div><h2 id="relay-treasury-title">Community treasury</h2><p>The approved plan assigns 40% of the treasury’s share of creator fees to verified community contributions and 60% to buybacks with a 365-day lock. The treasury is pending token launch.</p></div>

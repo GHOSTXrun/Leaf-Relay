@@ -59,14 +59,14 @@ export function makeSky(scene,canvas,tracker,leaf) {
       const drift=pref.matches||landed?0:Math.sin(s*.69);
       const alive=flight&&now<flight.deadline;
       const alt=flight?altitude(flight,now):48;
-      const base=mobile?.54:.684;
+      const base=.51;
       const x=w*(base+(pref.matches?0:.022*Math.sin(s*.47)));
-      const range=mobile?.34:.61, ground=mobile?.45:.79;
-      const y=h*(flight?ground-range*alt/100:(mobile?.255:.42))+drift*5;
+      const range=.58, ground=.78;
+      const y=h*(flight?ground-range*alt/100:(.40))+drift*5;
       tracker.style.left=x+'px';tracker.style.top=y+'px';
       leaf.style.transform='rotate('+(-12+drift*7+(alive?boost*-14:0))+'deg)';
       c.clearRect(0,0,w,h);c.drawImage(field,0,0,w,h);
-      c.save();c.setLineDash([2,7]);c.strokeStyle='#c0b07750';c.beginPath();c.moveTo(w*(mobile?.20:.47),h*ground);c.lineTo(w-16,h*ground);c.stroke();c.restore();
+      c.save();c.setLineDash([2,7]);c.strokeStyle='#c0b07750';c.beginPath();c.moveTo(w*.09,h*ground);c.lineTo(w-16,h*ground);c.stroke();c.restore();
       if(!pref.matches){
         for(let i=0;i<24;i++){
           const seed=(i*.61803398)%1;
