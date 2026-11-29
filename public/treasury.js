@@ -1,12 +1,4 @@
-const policy = {
-  rewardsBps: 4000,
-  lockDays: 365,
-  mint: null,
-  rewardsWallet: null,
-  buybackWallet: null,
-  lockBeneficiary: null
-};
-const batches = [];
+import { policy, batches } from './treasury-data.js';
 
 const addressPattern = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 const signaturePattern = /^[1-9A-HJ-NP-Za-km-z]{87,88}$/;

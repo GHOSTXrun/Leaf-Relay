@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { marketSnapshot } from '../src/market.mjs';
+import { marketSnapshot, holderSnapshot } from '../src/market.mjs';
 
 test('market stays grounded when the token or feed is unconfigured', async () => {
   const mint = 'So11111111111111111111111111111111111111112';
@@ -30,4 +30,21 @@ test('official overview maps USD valuation and current holder count, caches snap
   assert.equal(stale.status,'stale');
   assert.equal(stale.checkedAt,10_000);
   assert.equal(calls,2);
+});
+
+test('holder list ranks wallet balances and drops malformed or mismatched rows', async () => {
+  const mint='So11111111111111111111111111111111111111112';
+  const low='11111111111111111111111111111111';
+  const high='TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA';
+  const result=await holderSnapshot({PUMPFUN_MINT:mint,BIRDEYE_API_KEY:'test-key'},async url=>{
+    assert.equal(url.searchParams.get('token_address'),mint);
+    assert.equal(url.searchParams.get('mode'),'wallet');
+    assert.equal(url.searchParams.get('limit'),'20');
+    return Response.json({success:true,data:{holder:50,items:[
+      {mint,owner:low,ui_amount:4},{mint,owner:high,ui_amount:99},
+      {mint,owner:low,ui_amount:4},{mint:'another-token',owner:high,ui_amount:200}
+    ]}});
+  },()=>20_000);
+  assert.equal(result.holders,50);
+  assert.deepEqual(result.wallets,[{address:high,balance:99},{address:low,balance:4}]);
 });

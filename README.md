@@ -66,13 +66,13 @@ Players can submit public evidence using the [community contribution form](https
 
 ## Community treasury operation
 
-The treasury page at `/treasury.html` starts pending. Publish the mint, rewards wallet, buyback wallet, beneficiary, fee split in basis points and lock duration in `public/treasury.js` after approving the policy. Use public addresses only.
+The treasury page at `/treasury.html` starts pending. Publish the mint, rewards wallet, buyback wallet, beneficiary, fee split in basis points and lock duration in `public/treasury-data.js` after approving the policy. Use public addresses only.
 
 1. Identify the Pump coin's pairing and existing fee configuration. For eligible creator-fee coins, approve the split and destination wallets before changing sharing recipients. Pump's final shareholder update revokes its admin. Leave recurring transactions under wallet control.
 2. Claim and distribute the creator fees. Use the rewards wallet to pay approved community rewards. Keep this budget distinct from the buyback allocation.
 3. For the buyback allocation, get an executable quote for the exact Leaf Relay mint from Jupiter if it supports the pair. An authorized signer reviews the amount, destination, fees and minimum received before signing. Wait for finalization and check the token amount actually received.
 4. Deposit the received tokens into a Streamflow Token Lock. Record the lock account, beneficiary, unlock time and token amount. Confirm that the lock cannot be cancelled or transferred under the approved policy before publishing.
-5. Publish each fee cycle as a batch in `public/treasury.js`. Required fields are `label` and `feeClaim`. Add `reward`, `buyback`, `lock` (transaction signatures), and `lockAccount` (public address) as those steps finalize. Check the signatures and amounts in Solana Explorer first. Reconcile any unspent funds and fees separately. An omitted record is shown by the absence of its transaction link.
+5. Publish each fee cycle as a batch in `public/treasury-data.js`. Required fields are `label` and `feeClaim`. Add `reward`, `buyback`, `lock` (transaction signatures), and `lockAccount` (public address) as those steps finalize. Check the signatures and amounts in Solana Explorer first. Reconcile any unspent funds and fees separately. An omitted record is shown by the absence of its transaction link.
 
 The Worker serves the public ledger and uses no signing keys. Community game participation and browser-pilot counts do not create an on-chain payout entitlement.
 
@@ -82,6 +82,6 @@ The Worker serves the public ledger and uses no signing keys. Community game par
 
 ## Market flight
 
-The live homepage visualizes market cap as leaf height on a logarithmic scale. Gust count is the current holder address count from Birdeye. Short changes in holder count affect the gust animation; only market cap changes the height. The manual multiplayer game lives at `/relay`. Existing flight and invitation links still open the practice flight.
+The live homepage visualizes market cap as leaf height on a logarithmic scale. Gust count is the current wallet-level holder count from Birdeye. The same feed backs the 20-address holder ranking. Your Birdeye plan must allow Token Overview and Token Holder (wallet mode). Short changes in holder count affect the gust animation; only market cap changes the height. The manual multiplayer game lives at `/relay`. Existing flight and invitation links still open the practice flight.
 
 Before launch the dashboard displays a waiting state. In the Cloudflare Worker, configure the Solana mint as `PUMPFUN_MINT` and add `BIRDEYE_API_KEY` as a Worker secret. No key is sent to browsers. Market snapshots refresh at most every five minutes per active Worker instance, and the dashboard labels previously fetched data as stale when a refresh fails.

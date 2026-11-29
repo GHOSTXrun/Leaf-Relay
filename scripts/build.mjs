@@ -13,7 +13,7 @@ function addDirectory(path='') {
 }
 addDirectory();
 let files = source('public/physics.js').replaceAll('export ','')+'\n'+source('src/api.mjs').replace(/^import .+?;\n/,'').replace('export async function api','async function api');
-files += '\n'+source('src/market.mjs').replace('export async function marketSnapshot','async function marketSnapshot');
+files += '\n'+source('src/market.mjs').replaceAll('export async function ','async function ');
 const handler = `
 export default { async fetch(request, env) {
   const path = new URL(request.url).pathname;
@@ -23,6 +23,7 @@ export default { async fetch(request, env) {
       return response({mint: /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(mint) ? mint : null});
     }
     if (path === '/api/market' && request.method === 'GET') return response(await marketSnapshot(env));
+    if (path === '/api/holders' && request.method === 'GET') return response(await holderSnapshot(env));
     if (path.startsWith('/api/')) return await api(request,env.DB);
     if (!['GET','HEAD'].includes(request.method)) return new Response(null,{status:405});
     const params = new URL(request.url).searchParams;

@@ -13,10 +13,9 @@
 <link rel="stylesheet" href="/market.css">
 </head>
 <body class="relay-site market-site">
-<header class="mast"><div class="mast-in">
+<div class="market-shell" id="top"><aside class="market-sidebar">
 <a class="wordmark" href="/"><img src="/assets/leaf-relay-logo.jpg" width="34" height="34" alt="">Leaf Relay</a>
-<nav aria-label="主导航"><a href="#how-flight-works">操作流程</a><a href="#relay-models">核心机制</a><a href="/treasury.html">社区金库</a><a href="/relay">接力练习</a></nav>
-</div></header>
+<nav aria-label="主导航"><a href="#top" aria-current="location">首页</a><a href="#market-network">持有者网络</a><a href="#how-flight-works">操作流程</a><a href="#relay-models">核心机制</a><a href="/treasury.html">社区金库</a><a href="/relay">接力练习</a></nav></aside>
 <main>
 <section class="relay-hero">
 <div class="hero market-intro">
@@ -49,6 +48,24 @@
 </ol>
 </section>
 
+<section id="market-network" aria-labelledby="market-network-title">
+<h2 id="market-network-title">持有者网络与链上动态</h2>
+<div class="market-network-grid">
+<section class="network-panel" aria-labelledby="holders-title">
+<h3 id="holders-title">持币地址榜</h3>
+<p id="holder-state" role="status">等待代币上线</p>
+<div class="holder-scroll"><table id="holder-table" hidden><thead><tr><th scope="col">排名</th><th scope="col">持币地址</th><th scope="col">持有数量</th></tr></thead><tbody id="holder-rows"></tbody></table></div>
+<p>按钱包合并代币账户，显示持仓量最高的 20 个地址。点地址可打开 Solana Explorer。</p>
+</section>
+<section class="network-panel" aria-labelledby="activity-title">
+<h3 id="activity-title">金库最新动态</h3>
+<p>已公开的手续费领取、奖励、回购及锁仓交易。</p>
+<p id="activity-empty">暂无公开链上记录。</p>
+<ul id="market-activity"></ul>
+<a href="/treasury.html">查看完整金库记录 →</a>
+</section>
+</div>
+</section>
 <section id="relay-models" class="relay-models" aria-labelledby="market-model-title">
 <div>
 <h2 id="market-model-title">三种模型，一场飞行</h2>
@@ -71,7 +88,7 @@
 </figure>
 </section>
 <footer><a href="/relay">体验手动接力练习</a><span>Leaf Relay</span></footer>
-</main>
+</main></div>
 <script type="module" src="/market.js"></script>
 </body>
 </html>

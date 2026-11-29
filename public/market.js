@@ -1,3 +1,5 @@
+import { batches } from './treasury-data.js';
+
 const $ = id => document.getElementById(id);
 const dollars = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
 const count = new Intl.NumberFormat('en-US');
@@ -19,32 +21,88 @@ function render(data) {
     $('market-mint').textContent = data.mint;
     $('market-address').hidden = false;
   }
-  if (!Number.isFinite(data.marketCap) || !Number.isSafeInteger(data.holders)) return;
+  if (!Number.isFinite(data.marketCap)) return;
   $('market-cap').textContent = dollars.format(data.marketCap);
-  $('market-holders').textContent = count.format(data.holders);
   const altitude = Math.min(1, Math.log10(1 + data.marketCap / 1000) / 5);
   $('market-scene').style.setProperty('--leaf-height', (77 - altitude * 61) + '%');
-  const leaf = $('market-leaf');
-  if (data.status === 'live' && lastHolders !== null && data.holders > lastHolders) {
-    leaf.classList.remove('market-wind');
-    requestAnimationFrame(() => leaf.classList.add('market-wind'));
-  }
-  lastHolders = data.holders;
   const checked = new Date(data.checkedAt);
   $('market-check').textContent = 'Birdeye · 最近检查 ' + checked.toLocaleTimeString();
   $('market-check').hidden = false;
 }
 
+function renderHolders(data) {
+  const label = data.status==='stale' ? '显示上次可用的持仓快照' : statuses[data.status];
+  $('holder-state').textContent = label;
+  if (!Array.isArray(data.wallets) || !Number.isSafeInteger(data.holders)) return;
+  $('market-holders').textContent = count.format(data.holders);
+  const leaf = $('market-leaf');
+  if (data.status==='live' && lastHolders!==null && data.holders>lastHolders) {
+    leaf.classList.remove('market-wind');
+    requestAnimationFrame(() => leaf.classList.add('market-wind'));
+  }
+  lastHolders = data.holders;
+  const rows = data.wallets.map(({address,balance},index)=>{
+    const tr = document.createElement('tr');
+    tr.insertCell().textContent = String(index+1);
+    const link = document.createElement('a');
+    link.href = 'https://explorer.solana.com/address/' + encodeURIComponent(address);
+    link.textContent = address.slice(0,6)+'…'+address.slice(-6);
+    link.title = address;
+    link.setAttribute('aria-label', address);
+    tr.insertCell().append(link);
+    tr.insertCell().textContent = count.format(balance);
+    return tr;
+  });
+  $('holder-rows').replaceChildren(...rows);
+  $('holder-table').hidden = !rows.length;
+  if (data.status==='live') $('holder-state').textContent = rows.length ? '按持仓量排列' : '暂无持币地址';
+}
+
+function renderActivity() {
+  const names = {feeClaim:'手续费领取',reward:'社区奖励',buyback:'回购',lock:'锁仓'};
+  const records = [...batches].reverse().flatMap(batch=>Object.entries(names)
+    .filter(([field])=>/^[1-9A-HJ-NP-Za-km-z]{87,88}$/.test(batch[field]??''))
+    .map(([field,label])=>{
+      const row = document.createElement('li'), text = document.createElement('span'), link = document.createElement('a');
+      text.textContent = label + ' · ' + batch.label;
+      link.textContent = '链上交易 ↗';
+      link.href = 'https://explorer.solana.com/tx/' + encodeURIComponent(batch[field]);
+      row.append(text,link);
+      return row;
+    }));
+  $('market-activity').replaceChildren(...records.slice(0,12));
+  $('activity-empty').hidden = Boolean(records.length);
+}
+
+function selectNavigation() {
+  for (const link of document.querySelectorAll('.market-sidebar a[href^="#"]')) {
+    if (link.hash === (location.hash||'#top')) link.setAttribute('aria-current','location');
+    else link.removeAttribute('aria-current');
+  }
+}
+addEventListener('hashchange',selectNavigation);
+selectNavigation();
+renderActivity();
+
+async function loadFeed(path, renderFeed, fallback) {
+  try {
+    const response = await fetch(path);
+    if (!response.ok) throw new Error('Feed unavailable');
+    renderFeed(await response.json());
+  } catch {
+    renderFeed({status:fallback});
+  }
+}
+
 async function poll() {
   try {
     if (document.hidden) return;
-    const response = await fetch('/api/market');
-    if (!response.ok) throw new Error('Feed unavailable');
-    render(await response.json());
-  } catch {
-    render({ status: lastHolders === null ? 'unavailable' : 'stale' });
+    await Promise.all([
+      loadFeed('/api/market',render,$('market-check').hidden ? 'unavailable' : 'stale'),
+      loadFeed('/api/holders',renderHolders,lastHolders===null ? 'unavailable' : 'stale')
+    ]);
   } finally {
-    setTimeout(poll, 60_000);
+    setTimeout(poll,60_000);
   }
 }
 
