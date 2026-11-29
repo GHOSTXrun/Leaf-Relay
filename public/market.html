@@ -1,13 +1,13 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f4eee3">
-<meta name="description" content="Leaf Relay turns a token’s market cap and holder count into a living flight.">
-<meta property="og:title" content="Leaf Relay — Follow the flight">
+<meta name="description" content="Leaf Relay 是一场由 Solana 市值与持币地址数驱动的枫叶飞行。">
+<meta property="og:title" content="Leaf Relay｜每一阵风，都有来处">
 <meta property="og:image" content="https://leafup-airfield.jfj22342.workers.dev/assets/leaf-relay-logo.jpg">
-<title>Leaf Relay — Follow the flight</title>
+<title>Leaf Relay｜每一阵风，都有来处</title>
 <link rel="icon" type="image/jpeg" href="/assets/leaf-relay-logo.jpg">
 <link rel="stylesheet" href="/style.css">
 <link rel="stylesheet" href="/market.css">
@@ -15,39 +15,62 @@
 <body class="relay-site market-site">
 <header class="mast"><div class="mast-in">
 <a class="wordmark" href="/"><img src="/assets/leaf-relay-logo.jpg" width="34" height="34" alt="">Leaf Relay</a>
-<nav aria-label="Main navigation"><a href="#how-flight-works">How it works</a><a href="/treasury.html">Treasury</a><a href="/relay">Practice</a></nav>
+<nav aria-label="主导航"><a href="#how-flight-works">操作流程</a><a href="#relay-models">核心机制</a><a href="/treasury.html">社区金库</a><a href="/relay">接力练习</a></nav>
 </div></header>
 <main>
 <section class="relay-hero">
-<div class="hero">
-<h1>Follow<br><em>the flight.</em></h1>
-<p>Leaf Relay turns the token’s market cap into height and its holder count into wind.</p>
-<div class="actions"><a id="market-coin" class="gust" hidden>View coin on Pump.fun</a><a class="quiet-button" href="#how-flight-works">How the flight works</a></div>
+<div class="hero market-intro">
+<p class="market-kicker">Solana · 红枫飞行观测站</p>
+<h1>一片红枫，<br><em>随市值起飞。</em></h1>
+<p>Leaf Relay 把一枚 Solana 代币的变化变成一场可观看的飞行。<strong>市值越高，叶子飞得越高。每个当前持币地址对应一阵风。</strong> 一眼就能看见叶子飞到了哪里、此刻有多少阵风。</p>
+<div class="actions"><a id="market-coin" class="gust" hidden>在 Pump.fun 查看</a><a class="gust" href="#how-flight-works">看飞行流程 ↓</a><a class="quiet-button" href="#relay-models">了解核心机制</a></div>
+<p id="market-address" class="market-address" hidden><span>代币地址</span> <code id="market-mint"></code></p>
 </div>
 <div class="flight-panel">
-<div class="section-bar"><strong>MARKET FLIGHT</strong><span id="market-status" role="status">Waiting for launch</span></div>
+<div class="section-bar"><strong>实时飞行面板</strong><span id="market-status" role="status">等待代币上线</span></div>
 <div class="scene market-scene" id="market-scene">
-<img id="market-leaf" src="/assets/maple.webp" alt="Red maple leaf" width="160" height="160">
+<img id="market-leaf" src="/assets/maple.webp" alt="显示市值高度的红枫叶" width="160" height="160">
 </div>
 <dl class="market-instruments">
-<div><dt>Market cap <small>USD</small></dt><dd id="market-cap">—</dd></div>
-<div><dt>Gust count <small>Current holders</small></dt><dd id="market-holders">—</dd></div>
+<div><dt>飞行高度 <small>市值 · USD</small></dt><dd id="market-cap">—</dd></div>
+<div><dt>阵风计数 <small>当前持币地址数</small></dt><dd id="market-holders">—</dd></div>
 </dl>
 <p id="market-check" class="market-check" hidden></p>
 </div>
 </section>
+
 <section id="how-flight-works" aria-labelledby="market-rules-title">
-<h2 id="market-rules-title">What moves the leaf</h2>
+<h2 id="market-rules-title">一片叶子怎么飞起来？</h2>
+<ol class="market-steps">
+<li><h3>接入代币</h3><p>项目方在发币后接入官方 Pump.fun CA。所有访客看到同一枚代币的飞行。</p></li>
+<li><h3>市值定高度</h3><p>看板读取美元市值。市值上升，叶片抬升；市值下跌，叶片下降。</p></li>
+<li><h3>持仓带来风</h3><p>每个当前持币地址对应一阵风。地址变多，计数增加；地址变少，计数回落。</p></li>
+<li><h3>追踪金库</h3><p>项目启用手续费分配后，可在金库查看社区奖励、回购和锁仓的链上记录。</p></li>
+</ol>
+</section>
+
+<section id="relay-models" class="relay-models" aria-labelledby="market-model-title">
+<div>
+<h2 id="market-model-title">三种模型，一场飞行</h2>
+<p class="model-lede">市值写下高度，持仓组成风场。创作者手续费则按公开规则支持社区贡献和回购锁仓。</p>
 <dl class="market-explainer">
-<div><dt>Market cap sets the height</dt><dd>The leaf rises when market cap increases and descends when it decreases. The display uses a logarithmic scale and lists the exact value in USD.</dd></div>
-<div><dt>One holder, one gust</dt><dd>The counter shows the current holding addresses tracked by our data provider. As that count rises or falls, the total changes with it.</dd></div>
+<div><dt>市值升力</dt><dd>飞行高度按对数刻度显示，让不同量级的市值都能看出变化。面板同时显示美元值。</dd></div>
+<div><dt>持仓风场</dt><dd>阵风等于数据源统计的当前持币地址数。净增加时会触发风的动画，地址数和市值各自更新。</dd></div>
+<div><dt>社区金库</dt><dd>首期方案把进入金库的创作者手续费按 40% 社区奖励、60% 回购分配，每批回购所得锁仓 365 天。</dd></div>
 </dl>
+</div>
+<figure class="fee-flow">
+<figcaption>创作者手续费流向</figcaption>
+<div class="flow-source"><span>代币交易产生手续费</span><span aria-hidden="true">↓</span><strong>可领取的创作者手续费</strong></div>
+<div class="flow-branches">
+<div><small>40%</small><strong>社区贡献奖励</strong><p>审核活动与反馈，获批后由奖励钱包发放。</p></div>
+<div><small>60%</small><strong>回购后锁仓</strong><p>记录回购交易、锁仓账户和 365 天锁仓期限。</p></div>
+</div>
+<p class="flow-note">金库待启用。手续费取决于实际交易，金库公开已执行记录。</p>
+<a href="/treasury.html" class="quiet-button">查看金库政策与记录</a>
+</figure>
 </section>
-<section class="relay-treasury" aria-labelledby="market-treasury-title">
-<div><h2 id="market-treasury-title">Community treasury</h2><p>The approved launch plan allocates 40% of treasury creator fees to community rewards and 60% to repurchases with a 365-day lock.</p></div>
-<a href="/treasury.html" class="quiet-button">View treasury policy</a>
-</section>
-<footer><a href="/relay">Play the practice relay</a><span>Leaf Relay</span></footer>
+<footer><a href="/relay">体验手动接力练习</a><span>Leaf Relay</span></footer>
 </main>
 <script type="module" src="/market.js"></script>
 </body>

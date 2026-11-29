@@ -3,11 +3,11 @@ const dollars = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'U
 const count = new Intl.NumberFormat('en-US');
 let lastHolders = null;
 const statuses = {
-  prelaunch: 'Waiting for launch',
-  'awaiting-data': 'Data feed pending',
-  unavailable: 'Market data unavailable',
-  stale: 'Showing last available data',
-  live: 'Market data active',
+  prelaunch: '等待代币上线',
+  'awaiting-data': '等待接入行情',
+  unavailable: '行情暂不可用',
+  stale: '显示上次可用数据',
+  live: '行情已接入',
 };
 
 function render(data) {
@@ -16,6 +16,8 @@ function render(data) {
   if (data.mint) {
     $('market-coin').href = 'https://pump.fun/coin/' + encodeURIComponent(data.mint);
     $('market-coin').hidden = false;
+    $('market-mint').textContent = data.mint;
+    $('market-address').hidden = false;
   }
   if (!Number.isFinite(data.marketCap) || !Number.isSafeInteger(data.holders)) return;
   $('market-cap').textContent = dollars.format(data.marketCap);
@@ -29,7 +31,7 @@ function render(data) {
   }
   lastHolders = data.holders;
   const checked = new Date(data.checkedAt);
-  $('market-check').textContent = 'Birdeye · Last checked ' + checked.toLocaleTimeString();
+  $('market-check').textContent = 'Birdeye · 最近检查 ' + checked.toLocaleTimeString();
   $('market-check').hidden = false;
 }
 
