@@ -18,7 +18,10 @@ const sky=makeSky($('scene'),$('sky'),$('tracker'),$('leaf'));
 let flight=null,recent=[],pilot='',online=false,joining=null,offset=0,inflight=false,sending=false,pendingKey=null,firstLoad=true,deck=true;
 let stamp='',recentStamp='',lastLanding=0,compiled=null,archiveCursor=null,archiveGeneration=0,peekId=-1,noticeTimer=0;
 let archiveBusy=false,specToken=0;
-let sharedId=Number(new URLSearchParams(location.search).get('flight'));
+const incomingLink=new URLSearchParams(location.search);
+let sharedId=Number(incomingLink.get('flight'));
+const incomingInvite=incomingLink.get('invite');
+let outgoingInvite=null;
 if(!Number.isSafeInteger(sharedId)||sharedId<1||sharedId>9999999999999)sharedId=0;
 const now=()=>Date.now()+offset;
 const active=()=>flight&&now()<flight.deadline;
@@ -84,7 +87,7 @@ async function sync(force=false){
       await join();
       const t=Date.now();const state=await api('state');offset=state.now-(Date.now()+t)/2;
       if(flight&&state.flight&&(state.flight.id!==flight.id||state.flight.gusts>flight.gusts)){sky.wind();windSound();}
-      flight=state.flight;recent=state.recent;system(true);
+      flight=state.flight;recent=state.recent;outgoingInvite=state.invite;system(true);
     }catch{system(false);}
     finally{firstLoad=false;update();}
   })();
@@ -104,20 +107,25 @@ function windSound(){
   src.connect(filter).connect(gain).connect(ctx.destination);src.start();
 }
 $('sound').onclick=()=>{audioOn=!audioOn;try{localStorage.setItem('leafup-sound',audioOn?'yes':'no');}catch{}drawSound();unlockAudio();windSound();};
-function targetUrl(id){const u=new URL(location.pathname,location.origin);if(id)u.searchParams.set('flight',id);return u.href;}
-async function copyLink(id){
-  const url=targetUrl(id);
+function targetUrl(id, invite){
+  const u=new URL(location.pathname,location.origin);
+  if(id)u.searchParams.set('flight',id);
+  if(invite)u.searchParams.set('invite',invite);
+  return u.href;
+}
+async function copyLink(url){
   try{await navigator.clipboard.writeText(url);toast('Flight link copied.');}
   catch{$('manual-link').value=url;if(!$('copy-dialog').open)$('copy-dialog').showModal();$('manual-link').select();}
 }
 async function shareFlight(id, landed = false){
-  const data = {title:'LEAFUP', url:targetUrl(id)};
+  const invite = !landed && active() && flight.mine && flight.id===id ? outgoingInvite : null;
+  const data = {title:'LEAFUP', url:targetUrl(id,invite)};
   if(id) data.text = landed ? 'View our LEAFUP specimen.' : 'Take the next turn in my LEAFUP relay.';
   if(navigator.share){
     try{await navigator.share(data);return;}
     catch(error){if(error.name==='AbortError')return;}
   }
-  await copyLink(id);
+  await copyLink(data.url);
 }
 async function send(){
   if(firstLoad||sending)return;
@@ -126,7 +134,7 @@ async function send(){
   if(active()&&flight.mine){await shareFlight(flight.id);return;}
   sending=true;update();
   const id=nextId();
-  if(!pendingKey||pendingKey.flight!==id)pendingKey={flight:id,key:crypto.randomUUID()};
+  if(!pendingKey||pendingKey.flight!==id)pendingKey={flight:id,key:crypto.randomUUID(),invite:incomingInvite};
   try{
     await api('gust',pendingKey);pendingKey=null;sky.wind();if(!flight)windSound();toast('Gust sent. Pass the next turn to another pilot.');
   }catch(e){if(e.status&&e.status<500)pendingKey=null;if(e.status===401)pilot='';toast(e.message||'Could not send the gust.');}
@@ -155,15 +163,19 @@ document.querySelectorAll('dialog').forEach(d=>{
 });
 $('name-form').onsubmit=async e=>{e.preventDefault();try{await join();const r=await api('name',{name:$('pilot-name').value});pilot=r.name;$('name-status').textContent='Saved for your next gust.';}catch(err){$('name-status').textContent=err.message;}};
 function littleLeaf(){const img=new Image();img.src='/assets/maple.webp';img.alt='';return img;}
-function updateTree(leaves,relays){
+function updateTree(leaves,relays,invitedPilots){
   const label = `${leaves} ${leaves===1?'leaf':'leaves'} on the community tree`;
   $('tree-count').textContent=label;
   $('archive-tree-count').textContent=label;
   $('tree-relays').textContent=relays+' completed '+(relays===1?'relay':'relays');
+  const next=(Math.floor(invitedPilots/10)+1)*10;
+  $('invite-goal').max=next;
+  $('invite-goal').value=invitedPilots;
+  $('invite-goal-label').textContent=invitedPilots+' / '+next+' pilots played for the first time through invitations';
 }
 async function refreshPeek(){
   try{
-    const {flights,leaves,relays}=await api('archive');updateTree(leaves,relays);const f=flights[0];if((f?.id||0)===peekId)return;
+    const {flights,leaves,relays,invitedPilots}=await api('archive');updateTree(leaves,relays,invitedPilots);const f=flights[0];if((f?.id||0)===peekId)return;
     peekId=f?.id||0;const box=$('archive-peek');box.replaceChildren(littleLeaf());
     if(!f){box.append(node('span','','Every landed leaf becomes a specimen.'));return;}
     const link=node('button','','Specimen '+serial(f.id)+' · '+flightTime(f.deadline-f.started)+' aloft');link.onclick=()=>openSpec(f.id);box.append(link);
@@ -217,7 +229,7 @@ async function loadCollection(reset){
   try{
     const page=await api('archive'+(archiveCursor?'?before='+archiveCursor:''));
     if(generation!==archiveGeneration)return;
-    updateTree(page.leaves,page.relays);
+    updateTree(page.leaves,page.relays,page.invitedPilots);
     const box=$('collection');if(reset){box.replaceChildren();renderTree(page.flights);}
     if(!page.flights.length&&reset){
       const empty=node('div','archive-empty');empty.append(littleLeaf(),node('h2','','The first page is blank.'),node('p','','Start a flight and let it land to press the first specimen.'));box.append(empty);

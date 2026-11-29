@@ -27,3 +27,6 @@ dialog{width:min(500px,calc(100vw - 28px));max-height:90dvh;overflow:auto;border
 .tree-leaf img{display:block;width:100%;height:auto}
 .tree-leaf:hover,.tree-leaf:focus-visible{z-index:1;border-color:var(--orange);background:var(--sheet)}
 #tree-hint{text-align:center}
+
+.invite-growth{display:grid;gap:8px;max-width:480px;margin:18px auto 0;color:var(--muted);font-size:.88rem}
+.invite-growth progress{width:100%;accent-color:var(--orange)}

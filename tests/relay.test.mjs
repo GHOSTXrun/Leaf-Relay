@@ -79,3 +79,31 @@ test('archived flights survive restart, paginate without duplicates, keep origin
     assert.equal((await (await x.req('flights/1')).json()).flight.landed,true);x.db.close();
   }finally{rmSync(folder,{recursive:true,force:true});}
 });
+
+test('invitations count only the first accepted gust from a new pilot',async()=>{
+  const x=harness(),a=await x.pilot(),b=await x.pilot(),c=await x.pilot(),d=await x.pilot();
+  try{
+    const count=async()=> (await (await x.req('archive')).json()).invitedPilots;
+    assert.equal(await count(),0);
+    assert.equal((await x.blow(a)).status,200);
+    const {invite,flight}=await (await x.req('state',a)).json();
+    assert.match(invite,/^1\.[0-9a-f-]{36}$/);
+    assert.equal((await (await x.req('state',b)).json()).invite,null);
+    assert.equal(await count(),0);
+    const gust=(pilot,flight,code,key=crypto.randomUUID())=>x.req('gust',pilot,{flight,invite:code,key});
+    assert.equal((await gust(a,1,invite)).status,409);
+    const requestId=crypto.randomUUID();
+    assert.equal((await gust(b,1,invite,requestId)).status,200);
+    assert.equal((await gust(b,1,invite,requestId)).status,200);
+    assert.equal(await count(),1);
+    assert.equal((await gust(c,1,'2.'+invite.split('.')[1])).status,200);
+    assert.equal(await count(),1);
+    const state=await (await x.req('state',c)).json();
+    x.time=state.flight.deadline+1;
+    assert.equal((await gust(c,2,invite)).status,200);
+    assert.equal(await count(),1);
+    assert.equal((await gust(d,2,invite)).status,200);
+    assert.equal(await count(),2);
+    assert.equal(flight.id,1);
+  }finally{x.db.close();}
+});

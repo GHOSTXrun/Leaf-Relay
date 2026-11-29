@@ -50,14 +50,18 @@ export async function api(req, db, clock = Date.now) {
     if (!Number.isSafeInteger(before) || before < 1) return response({error:'Invalid page.'},400);
     const rows = (await db.prepare('SELECT * FROM flights WHERE deadline<=? AND flight<? ORDER BY flight DESC LIMIT 13').bind(now,before).all()).results;
     const { leaves, relays } = await db.prepare('SELECT COUNT(*) AS leaves, COUNT(CASE WHEN steps>1 THEN 1 END) AS relays FROM flights WHERE deadline<=?').bind(now).first();
-    return response({flights:rows.slice(0,12).map(r=>publicFlight(r,null,now)),more:rows.length>12,leaves,relays});
+    const { invitedPilots } = await db.prepare('SELECT COUNT(*) AS invitedPilots FROM gusts WHERE invited=1').first();
+    return response({flights:rows.slice(0,12).map(r=>publicFlight(r,null,now)),more:rows.length>12,leaves,relays,invitedPilots});
   }
   const token = await identity(req);
   if (method === 'GET' && /^\/api\/flights\/[1-9]\d{0,12}$/.test(path)) return detail(db,Number(path.split('/').pop()),now,token);
   if (method === 'GET' && path === '/api/state') {
     const row = await db.prepare(latestFlight).first();
     const recent = row ? (await db.prepare('SELECT '+eventFields+' FROM gusts WHERE flight=? AND step<=? ORDER BY step DESC LIMIT 4').bind(row.flight,row.steps).all()).results : [];
-    return response({now,flight:publicFlight(row,token,now),recent});
+    const invite = row && token===row.last_player && now<row.deadline
+      ? (await db.prepare('SELECT request_id FROM gusts WHERE id=?').bind(row.last_id).first())?.request_id
+      : null;
+    return response({now,flight:publicFlight(row,token,now),recent,invite:invite?row.flight+'.'+invite:null});
   }
   if (method === 'POST' && path === '/api/join') {
     const old = token && await db.prepare('SELECT name FROM players WHERE token=?').bind(token).first();
@@ -89,9 +93,17 @@ export async function api(req, db, clock = Date.now) {
   if (flight !== body.flight) return response({error:'That flight has closed. Refreshing the airfield.'},409);
   if (airborne && row.last_player === token) return response({error:'Another pilot takes the next gust.'},409);
   const height = airborne ? altitude(row,now) : 36;
+  const [sourceFlight, invite, extra] = typeof body.invite==='string' ? body.invite.split('.') : [];
+  const sourceId = Number(sourceFlight);
+  const validInvite = !extra && Number.isSafeInteger(sourceId) && sourceId>0 && idFormat.test(invite || '');
   // Compare the last accepted event inside the insertion to serialize simultaneous gusts.
-  const result = await db.prepare('INSERT INTO gusts(flight,step,at,deadline,height,player,name,request_id) SELECT ?,?,?,?,?,?,?,? WHERE COALESCE((SELECT MAX(id) FROM gusts),0)=? ON CONFLICT DO NOTHING RETURNING id')
-    .bind(flight,airborne?row.steps+1:1,now,now+span(height),height,token,player.name,body.key,row?.last_id || 0).first();
+  const result = await db.prepare(`INSERT INTO gusts(flight,step,at,deadline,height,player,name,request_id,invited)
+      SELECT ?,?,?,?,?,?,?,?,
+        CASE WHEN EXISTS(SELECT 1 FROM gusts WHERE flight=? AND request_id=? AND player<>?)
+          AND NOT EXISTS(SELECT 1 FROM gusts WHERE player=?) THEN 1 ELSE 0 END
+      WHERE COALESCE((SELECT MAX(id) FROM gusts),0)=? ON CONFLICT DO NOTHING RETURNING id`)
+    .bind(flight,airborne?row.steps+1:1,now,now+span(height),height,token,player.name,body.key,
+      validInvite?sourceId:null,validInvite?invite:null,token,token,row?.last_id || 0).first();
   if (!result) {
     const retried = await db.prepare('SELECT flight FROM gusts WHERE player=? AND request_id=?').bind(token,body.key).first();
     return retried ? response({accepted:true,flight:retried.flight}) : response({error:'A gust just arrived. Try the next one.'},409);
