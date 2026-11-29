@@ -12,7 +12,8 @@ function addDirectory(path='') {
   }
 }
 addDirectory();
-const files = source('public/physics.js').replaceAll('export ','')+'\n'+source('src/api.mjs').replace(/^import .+?;\n/,'').replace('export async function api','async function api');
+let files = source('public/physics.js').replaceAll('export ','')+'\n'+source('src/api.mjs').replace(/^import .+?;\n/,'').replace('export async function api','async function api');
+files += '\n'+source('src/market.mjs').replace('export async function marketSnapshot','async function marketSnapshot');
 const handler = `
 export default { async fetch(request, env) {
   const path = new URL(request.url).pathname;
@@ -21,9 +22,13 @@ export default { async fetch(request, env) {
       const mint = env.PUMPFUN_MINT || '';
       return response({mint: /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(mint) ? mint : null});
     }
+    if (path === '/api/market' && request.method === 'GET') return response(await marketSnapshot(env));
     if (path.startsWith('/api/')) return await api(request,env.DB);
     if (!['GET','HEAD'].includes(request.method)) return new Response(null,{status:405});
-    const asset = ASSETS[path === '/index.html' ? '/' : path];
+    const params = new URL(request.url).searchParams;
+    const home = path === '/' || path === '/index.html';
+    const practice = path === '/relay' || (home && (params.has('flight') || params.has('invite')));
+    const asset = ASSETS[practice ? '/' : home ? '/market.html' : path];
     if (!Array.isArray(asset)) return new Response('Not found',{status:404});
     const body = request.method==='HEAD' ? null : asset[1] ? Uint8Array.from(atob(asset[2]), c => c.charCodeAt(0)) : asset[2];
     return new Response(body,{headers:{'content-type':asset[0],'x-content-type-options':'nosniff','cache-control':'no-cache'}});

@@ -79,3 +79,9 @@ The Worker serves the public ledger and uses no signing keys. Community game par
 - Pump creator fee sharing: https://github.com/pump-fun/pump-public-docs/blob/main/docs/instructions/CREATOR_FEE_SHARING.md
 - Jupiter order and execute: https://github.com/jup-ag/docs/blob/main/swap/order-and-execute.mdx
 - Streamflow Token Lock: https://github.com/streamflow-finance/js-sdk/blob/master/packages/stream/README.md
+
+## Market flight
+
+The live homepage visualizes market cap as leaf height on a logarithmic scale. Gust count is the current holder address count from Birdeye. Short changes in holder count affect the gust animation; only market cap changes the height. The manual multiplayer game lives at `/relay`. Existing flight and invitation links still open the practice flight.
+
+Before launch the dashboard displays a waiting state. In the Cloudflare Worker, configure the Solana mint as `PUMPFUN_MINT` and add `BIRDEYE_API_KEY` as a Worker secret. No key is sent to browsers. Market snapshots refresh at most every five minutes per active Worker instance, and the dashboard labels previously fetched data as stale when a refresh fails.

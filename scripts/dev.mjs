@@ -19,7 +19,7 @@ const server=createServer(async(req,res)=>{
     if(req.headers['x-forwarded-host'] && headers.get('origin')===proto+'://'+req.headers['x-forwarded-host']) headers.set('origin',url.origin);
     const parts=[];let length=0;
     for await(const chunk of req){length+=chunk.length;if(length>2048){res.writeHead(413);res.end();return;}parts.push(chunk);}
-    const r=await worker.fetch(new Request(url,{method:req.method,headers,body:parts.length?Buffer.concat(parts):undefined}),{DB:db,PUMPFUN_MINT:process.env.PUMPFUN_MINT});
+    const r=await worker.fetch(new Request(url,{method:req.method,headers,body:parts.length?Buffer.concat(parts):undefined}),{DB:db,PUMPFUN_MINT:process.env.PUMPFUN_MINT,BIRDEYE_API_KEY:process.env.BIRDEYE_API_KEY});
     res.writeHead(r.status,Object.fromEntries(r.headers));res.end(Buffer.from(await r.arrayBuffer()));
   } catch {res.writeHead(500);res.end('Request failed');}
 });

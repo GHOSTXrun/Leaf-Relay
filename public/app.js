@@ -113,7 +113,7 @@ function windSound(){
 }
 $('sound').onclick=()=>{audioOn=!audioOn;try{localStorage.setItem('leafup-sound',audioOn?'yes':'no');}catch{}drawSound();unlockAudio();windSound();};
 function targetUrl(id, invite){
-  const u=new URL(location.pathname,location.origin);
+  const u=new URL('/relay',location.origin);
   if(id)u.searchParams.set('flight',id);
   if(invite)u.searchParams.set('invite',invite);
   return u.href;
@@ -283,6 +283,7 @@ $('shared-specimen').onclick=()=>openSpec(sharedId);
 $('relay-again').onclick=()=>{
   sharedId=0;
   const url=new URL(location.href);
+  url.pathname='/relay';
   url.searchParams.delete('flight');
   history.replaceState(history.state,'',url);
   $('specimen').close();

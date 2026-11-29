@@ -1,0 +1,23 @@
+.market-site .mast nav a{display:flex;align-items:center;color:var(--muted);font-size:.9rem;font-weight:600;text-decoration:none}
+.market-site .actions a{text-decoration:none}
+.market-scene{--leaf-height:77%;touch-action:auto}
+#market-leaf{position:absolute;z-index:2;left:50%;top:var(--leaf-height);width:clamp(100px,16vw,210px);height:auto;transform:translate(-50%,-50%) rotate(-12deg);transition:top .95s cubic-bezier(.2,.75,.25,1);filter:drop-shadow(0 10px 14px #280d08c9)}
+#market-leaf.market-wind{animation:market-wind .75s ease-out}
+@keyframes market-wind{
+  0%,100%{transform:translate(-50%,-50%) rotate(-12deg)}
+  35%{transform:translate(-58%,-56%) rotate(4deg)}
+}
+.market-instruments{display:grid;grid-template-columns:1fr 1fr;margin:0;padding:0;background:#281911}
+.market-instruments div{padding:15px 18px}
+.market-instruments div+div{border-left:1px solid #6b4934}
+.market-instruments dt{font-size:.85rem;color:#ffe9d0}
+.market-instruments small{display:block;color:#dfb89d;font-size:.7rem}
+.market-instruments dd{margin:4px 0 0;color:#fff5e7;font:500 clamp(24px,4vw,41px)/1 var(--serif);font-variant-numeric:tabular-nums}
+.market-check{padding:0 18px 12px;color:#dfb89d;font-size:.78rem}
+#market-rules-title{font:600 clamp(29px,4vw,52px)/1 var(--serif);letter-spacing:-.045em}
+#how-flight-works{border-block:1px solid var(--line);padding:25px 0;margin-top:18px}
+.market-explainer{display:grid;grid-template-columns:1fr 1fr;gap:14px 36px;margin:18px 0 0}
+.market-explainer dt{font-weight:700}
+.market-explainer dd{margin:4px 0 0;color:var(--muted);max-width:58ch}
+@media(max-width:610px){.market-explainer{grid-template-columns:1fr}.market-site .mast nav a{font-size:.83rem}}
+@media(prefers-reduced-motion:reduce){#market-leaf{transition:none}#market-leaf.market-wind{animation:none}}

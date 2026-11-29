@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f4eee3">
+<meta name="description" content="Leaf Relay turns a token’s market cap and holder count into a living flight.">
+<meta property="og:title" content="Leaf Relay — Follow the flight">
+<meta property="og:image" content="https://leafup-airfield.jfj22342.workers.dev/assets/leaf-relay-logo.jpg">
+<title>Leaf Relay — Follow the flight</title>
+<link rel="icon" type="image/jpeg" href="/assets/leaf-relay-logo.jpg">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/market.css">
+</head>
+<body class="relay-site market-site">
+<header class="mast"><div class="mast-in">
+<a class="wordmark" href="/"><img src="/assets/leaf-relay-logo.jpg" width="34" height="34" alt="">Leaf Relay</a>
+<nav aria-label="Main navigation"><a href="#how-flight-works">How it works</a><a href="/treasury.html">Treasury</a><a href="/relay">Practice</a></nav>
+</div></header>
+<main>
+<section class="relay-hero">
+<div class="hero">
+<h1>Follow<br><em>the flight.</em></h1>
+<p>Leaf Relay turns the token’s market cap into height and its holder count into wind.</p>
+<div class="actions"><a id="market-coin" class="gust" hidden>View coin on Pump.fun</a><a class="quiet-button" href="#how-flight-works">How the flight works</a></div>
+</div>
+<div class="flight-panel">
+<div class="section-bar"><strong>MARKET FLIGHT</strong><span id="market-status" role="status">Waiting for launch</span></div>
+<div class="scene market-scene" id="market-scene">
+<img id="market-leaf" src="/assets/maple.webp" alt="Red maple leaf" width="160" height="160">
+</div>
+<dl class="market-instruments">
+<div><dt>Market cap <small>USD</small></dt><dd id="market-cap">—</dd></div>
+<div><dt>Gust count <small>Current holders</small></dt><dd id="market-holders">—</dd></div>
+</dl>
+<p id="market-check" class="market-check" hidden></p>
+</div>
+</section>
+<section id="how-flight-works" aria-labelledby="market-rules-title">
+<h2 id="market-rules-title">What moves the leaf</h2>
+<dl class="market-explainer">
+<div><dt>Market cap sets the height</dt><dd>The leaf rises when market cap increases and descends when it decreases. The display uses a logarithmic scale and lists the exact value in USD.</dd></div>
+<div><dt>One holder, one gust</dt><dd>The counter shows the current holding addresses tracked by our data provider. As that count rises or falls, the total changes with it.</dd></div>
+</dl>
+</section>
+<section class="relay-treasury" aria-labelledby="market-treasury-title">
+<div><h2 id="market-treasury-title">Community treasury</h2><p>The approved launch plan allocates 40% of treasury creator fees to community rewards and 60% to repurchases with a 365-day lock.</p></div>
+<a href="/treasury.html" class="quiet-button">View treasury policy</a>
+</section>
+<footer><a href="/relay">Play the practice relay</a><span>Leaf Relay</span></footer>
+</main>
+<script type="module" src="/market.js"></script>
+</body>
+</html>
