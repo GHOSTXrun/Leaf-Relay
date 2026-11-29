@@ -158,6 +158,46 @@ async function refreshPeek(){
     const link=node('button','','Specimen '+serial(f.id)+' · '+flightTime(f.deadline-f.started)+' aloft');link.onclick=()=>openSpec(f.id);box.append(link);
   }catch{peekId=-1;}
 }
+const leafPositions = [
+  [49,15],[33,22],[67,23],[22,32],[79,34],[43,35],
+  [57,39],[31,45],[70,50],[18,53],[82,57],[49,57]
+];
+function renderTree(flights){
+  const canvas=$('tree-branches'), ctx=canvas.getContext('2d');
+  const width=canvas.width, height=canvas.height;
+  ctx.clearRect(0,0,width,height);
+  ctx.lineCap='round';
+  ctx.strokeStyle='#8d7650';
+  ctx.lineWidth=10;
+  ctx.beginPath();
+  ctx.moveTo(width*.5,height*.92);
+  ctx.quadraticCurveTo(width*.53,height*.59,width*.49,height*.31);
+  ctx.stroke();
+
+  const leaves=$('tree-leaves');
+  leaves.replaceChildren();
+  leafPositions.forEach(([x,y],index)=>{
+    const left=x/100*width, top=y/100*height;
+    ctx.lineWidth=index<5?3:5;
+    ctx.beginPath();
+    ctx.moveTo(width*.5,height*(.37+y/160));
+    ctx.quadraticCurveTo(width*(.45+x/1000),top+height*.09,left,top);
+    ctx.stroke();
+    const specimen=flights[index];
+    if(!specimen)return;
+    const label='Specimen '+serial(specimen.id);
+    const button=node('button','tree-leaf');
+    button.type='button';
+    button.setAttribute('aria-label',label);
+    button.title=label;
+    button.style.left=x+'%';
+    button.style.top=y+'%';
+    button.append(littleLeaf());
+    button.onclick=()=>openSpec(specimen.id);
+    leaves.append(button);
+  });
+  $('tree-hint').textContent=flights.length?'Select a leaf to open its specimen.':'Each landing adds a leaf.';
+}
 async function loadCollection(reset){
   if(!reset&&archiveBusy)return;
   const generation=reset?++archiveGeneration:archiveGeneration;
@@ -167,7 +207,7 @@ async function loadCollection(reset){
     const page=await api('archive'+(archiveCursor?'?before='+archiveCursor:''));
     if(generation!==archiveGeneration)return;
     updateTree(page.leaves);
-    const box=$('collection');if(reset)box.replaceChildren();
+    const box=$('collection');if(reset){box.replaceChildren();renderTree(page.flights);}
     if(!page.flights.length&&reset){
       const empty=node('div','archive-empty');empty.append(littleLeaf(),node('h2','','The first page is blank.'),node('p','','Start a flight and let it land to press the first specimen.'));box.append(empty);
     }
@@ -194,6 +234,7 @@ $('spec-link').onclick=()=>shareFlight(compiled,true);
 let lastReadout=0;
 function frame(t){if(deck&&!document.hidden){sky.draw(t,flight,now());if(t-lastReadout>110){update();lastReadout=t;}}requestAnimationFrame(frame);}
 requestAnimationFrame(frame);
+renderTree([]);
 api('project').then(({mint})=>{if(mint){$('token-link').href='https://pump.fun/coin/'+encodeURIComponent(mint);$('token-row').hidden=false;}}).catch(()=>{});
 await sync();await refreshPeek();
 sharedId=Number(new URLSearchParams(location.search).get('flight'));if(Number.isSafeInteger(sharedId)&&sharedId>0)openSpec(sharedId);
