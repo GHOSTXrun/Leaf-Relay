@@ -1,6 +1,7 @@
 {
   "name": "leafup-airfield",
   "keep_vars": true,
+  "vars": { "PUMPFUN_MINT": "5Hg5ULCXvPbttuq1tK4iKbw6h5CzMETuadb3FcFEpump" },
   "main": "dist/server/index.js",
   "compatibility_date": "2026-01-01",
   "build": { "command": "npm run build" },
