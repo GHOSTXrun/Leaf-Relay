@@ -85,3 +85,44 @@
   .market-sidebar nav a{white-space:nowrap}
 }
 @media(max-width:680px){.market-network-grid{grid-template-columns:1fr}}
+
+.market-scene {isolation:isolate}
+.market-wind-field,.market-drifters {position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
+.market-drifters i {
+  position:absolute;left:var(--x);top:var(--y);width:var(--size);height:var(--size);
+  background:url("/assets/maple.webp") center/contain no-repeat;
+  opacity:0;animation:valley-drift var(--duration) linear var(--delay) infinite;
+}
+.market-drifters i:nth-child(1){--x:14%;--y:15%;--size:17px;--duration:11s;--delay:-4s}
+.market-drifters i:nth-child(2){--x:68%;--y:22%;--size:13px;--duration:15s;--delay:-8s}
+.market-drifters i:nth-child(3){--x:32%;--y:40%;--size:11px;--duration:10s;--delay:-2s}
+.market-drifters i:nth-child(4){--x:84%;--y:39%;--size:19px;--duration:13s;--delay:-10s}
+@keyframes valley-drift {
+  0% {transform:translate(-42px,-32px) rotate(-30deg);opacity:0}
+  20% {opacity:.63}
+  78% {opacity:.44}
+  100% {transform:translate(93px,98px) rotate(115deg);opacity:0}
+}
+.market-wind-field i {
+  position:absolute;left:10%;top:var(--leaf-height);
+  width:68%;height:27%;border-top:1.5px solid #ffe2ae;border-radius:50%;
+  opacity:0;transform:translate(-17%,-70%) rotate(-15deg);
+}
+.market-wind-field i:nth-child(2){margin-top:14px;width:62%;animation-delay:.04s}
+.market-wind-field i:nth-child(3){margin-top:30px;width:50%;animation-delay:.08s}
+.market-scene.wind-pulse .market-wind-field i {animation-name:valley-gust;animation-duration:.85s;animation-timing-function:ease-out}
+@keyframes valley-gust {
+  0% {opacity:0}
+  22% {opacity:.83}
+  100% {opacity:0;transform:translate(38%,-145%) rotate(-25deg) scale(1.12)}
+}
+.market-scene .breeze-button {
+  position:absolute;z-index:4;bottom:11px;right:11px;display:inline-flex;align-items:center;gap:8px;
+  min-height:42px;padding:6px 11px;background:#2a150fe8;color:#fff1db;
+  border:1px solid #dfaa75;border-radius:6px;font-size:.79rem;
+}
+.breeze-button span {color:#ffbd80;font-size:1.05rem}
+@media(prefers-reduced-motion:reduce) {
+  .market-drifters i {animation:none;opacity:.45}
+  .market-scene.wind-pulse .market-wind-field i {animation:none;opacity:.42}
+}
