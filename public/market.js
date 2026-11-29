@@ -40,6 +40,7 @@ let lastHolders = null;
 const statuses = {
   prelaunch: 'Awaiting token launch',
   'awaiting-data': 'Data feed pending',
+  'awaiting-market': 'Waiting for market data',
   unavailable: 'Market data unavailable',
   stale: 'Showing last available data',
   live: 'Market data active',
@@ -64,7 +65,7 @@ function render(data) {
   const altitude = Math.min(1, Math.log10(1 + data.marketCap / 1000) / 5);
   $('market-scene').style.setProperty('--leaf-height', (77 - altitude * 61) + '%');
   const checked = new Date(data.checkedAt);
-  $('market-check').textContent = 'Birdeye · Last checked ' + checked.toLocaleTimeString('en-US');
+  $('market-check').textContent = data.source + ' · Last checked ' + checked.toLocaleTimeString('en-US');
   $('market-check').hidden = false;
 }
 
@@ -78,7 +79,8 @@ holderPrevButton.onclick=()=>loadHolders(Math.max(0,holderOffset-holderPageSize)
 holderNextButton.onclick=()=>{if(holderNext!==null)loadHolders(holderNext);};
 
 function renderHolders(data) {
-  const label = data.status==='stale' ? 'Showing the last available holder snapshot' : statuses[data.status];
+  const label = data.status==='stale' ? 'Showing the last available holder snapshot'
+    : data.status==='awaiting-data' ? 'Holder feed pending' : statuses[data.status];
   $('holder-state').textContent = label;
   if (!Array.isArray(data.wallets) || !Number.isSafeInteger(data.holders)) return;
   holderOffset=data.offset;holderNext=data.nextOffset;holderPageSize=data.pageSize;

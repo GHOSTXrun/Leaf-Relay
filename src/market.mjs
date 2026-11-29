@@ -10,10 +10,17 @@ async function cachedMarketFeed(key, mint, clock, read) {
   if (!entry.refreshing && clock() >= entry.nextCheck) {
     entry.refreshing = true;
     try {
-      entry.snapshot = { status:'live', mint, ...await read(), checkedAt:clock() };
-      entry.nextCheck = clock() + marketRefreshMs;
+      const data = await read();
+      if (data) {
+        entry.snapshot = {status:'live',mint,...data,checkedAt:clock()};
+        entry.nextCheck = clock() + marketRefreshMs;
+      } else {
+        entry.snapshot = entry.snapshot?.checkedAt!==undefined
+          ? {...entry.snapshot,status:'stale'} : {status:'awaiting-market',mint};
+        entry.nextCheck = clock() + 60_000;
+      }
     } catch {
-      entry.snapshot = entry.snapshot
+      entry.snapshot = entry.snapshot?.checkedAt!==undefined
         ? { ...entry.snapshot, status:'stale' }
         : { status:'unavailable', mint };
       entry.nextCheck = clock() + 60_000;
@@ -27,7 +34,21 @@ async function cachedMarketFeed(key, mint, clock, read) {
 export async function marketSnapshot(env, load = fetch, clock = Date.now) {
   const mint = env.PUMPFUN_MINT || '';
   if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(mint)) return { status:'prelaunch' };
-  if (!env.BIRDEYE_API_KEY) return { status:'awaiting-data', mint };
+  if (!env.BIRDEYE_API_KEY) {
+    return cachedMarketFeed('dex-market:'+mint,mint,clock,async ()=>{
+      const url = new URL('https://api.dexscreener.com/tokens/v1/solana/'+mint);
+      const result = await load(url,{signal:AbortSignal.timeout(8000)});
+      if (!result.ok) throw new Error('DEX Screener unavailable');
+      const pairs = await result.json();
+      if (!Array.isArray(pairs)) throw new Error('Invalid pair list');
+      // Choose the deepest indexed Solana pair for the configured base token.
+      const liquidity = pair => Number.isFinite(pair.liquidity?.usd) ? pair.liquidity.usd : 0;
+      const pair = pairs.filter(row=>row?.chainId==='solana' && row.baseToken?.address===mint &&
+        Number.isFinite(row.marketCap) && row.marketCap>=0)
+        .sort((a,b)=>liquidity(b)-liquidity(a))[0];
+      return pair ? {source:'DEX Screener',marketCap:pair.marketCap} : null;
+    });
+  }
   return cachedMarketFeed('market:'+mint, mint, clock, async () => {
     const url = new URL('https://public-api.birdeye.so/defi/token_overview');
     url.searchParams.set('address', mint);
@@ -43,7 +64,7 @@ export async function marketSnapshot(env, load = fetch, clock = Date.now) {
         marketCap < 0 || !Number.isSafeInteger(holders) || holders < 0) {
       throw new Error('Incomplete market snapshot');
     }
-    return { marketCap, holders };
+    return { source:'Birdeye', marketCap, holders };
   });
 }
 

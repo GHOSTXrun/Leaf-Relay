@@ -6,7 +6,7 @@ test('market stays grounded when the token or feed is unconfigured', async () =>
   const mint = 'So11111111111111111111111111111111111111112';
   const noFetch = () => { throw Error('Unexpected network request'); };
   assert.deepEqual(await marketSnapshot({}, noFetch), { status: 'prelaunch' });
-  assert.deepEqual(await marketSnapshot({ PUMPFUN_MINT: mint }, noFetch), { status: 'awaiting-data', mint });
+  assert.deepEqual(await holderSnapshot({ PUMPFUN_MINT: mint }, noFetch), { status: 'awaiting-data', mint });
 });
 
 test('official overview maps USD valuation and current holder count, caches snapshots, and marks stale data', async () => {
@@ -21,7 +21,7 @@ test('official overview maps USD valuation and current holder count, caches snap
     calls++;
     return Response.json({ success: true, data: { address: mint, marketCap: calls===1 ? 125_000 : null, holder: 850 } });
   };
-  assert.deepEqual(await marketSnapshot(env, load, clock), {status:'live',mint,marketCap:125_000,holders:850,checkedAt:10_000});
+  assert.deepEqual(await marketSnapshot(env, load, clock), {status:'live',mint,source:'Birdeye',marketCap:125_000,holders:850,checkedAt:10_000});
   time += 60_000;
   assert.equal((await marketSnapshot(env, load, clock)).holders,850);
   assert.equal(calls,1);
@@ -50,4 +50,21 @@ test('holder list ranks wallet balances and drops malformed or mismatched rows',
   assert.deepEqual(await holderSnapshot({},undefined,undefined,10_000),{status:'invalid-page'});
   assert.equal(result.holders,50);
   assert.deepEqual(result.wallets,[{address:high,balance:99},{address:low,balance:4}]);
+});
+
+test('a CA alone uses the deepest matching DEX Screener pool and waits for a reported market cap',async()=>{
+ const mint='So11111111111111111111111111111111111111112',env={PUMPFUN_MINT:mint};
+ let now=10_000,calls=0;
+ const load=async(url,options)=>{
+   assert.equal(url.href,'https://api.dexscreener.com/tokens/v1/solana/'+mint);
+   assert.equal(options.headers,undefined);
+   const pair=(marketCap,usd,address=mint)=>({chainId:'solana',baseToken:{address},marketCap,liquidity:{usd}});
+   return Response.json(++calls===1 ? [{...pair(null,500),fdv:900_000}] : [
+     pair(1000,5),pair(75_000,10),pair(999_999,999,'another-mint')
+   ]);
+ };
+ assert.deepEqual(await marketSnapshot(env,load,()=>now),{status:'awaiting-market',mint});
+ now+=60_000;
+ assert.deepEqual(await marketSnapshot(env,load,()=>now),{status:'live',mint,source:'DEX Screener',marketCap:75_000,checkedAt:now});
+ assert.deepEqual(await holderSnapshot(env),{status:'awaiting-data',mint});
 });

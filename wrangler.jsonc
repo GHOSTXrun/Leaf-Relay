@@ -1,5 +1,6 @@
 {
   "name": "leafup-airfield",
+  "keep_vars": true,
   "main": "dist/server/index.js",
   "compatibility_date": "2026-01-01",
   "build": { "command": "npm run build" },
