@@ -58,7 +58,6 @@ function update(){
     $('gust-text').textContent=!online&&!firstLoad?'Reconnect':sending?'Sending…':held?'Invite a pilot':landed?'Start next flight':'Send a gust';
     $('gust').disabled=firstLoad||sending;
     $('flight-status').textContent=firstLoad?'Tuning in':!online?'Offline':landed?'Landed':flying?'Airborne':'Standby';
-    $('flight-note').textContent=firstLoad?'Connecting to the airfield':!online?'Last known flight state':landed?'Specimen ready to view':held?'Waiting for another pilot':flying?'Open for your gust':'Waiting for the first gust';
     $('stage-label').querySelector('span').textContent=landed?'TOUCHDOWN':flying?'TRACKING LEAF':'ON STANDBY';
     $('gust-count').textContent=String(flight?.gusts||0);
     renderFeed();
@@ -67,6 +66,14 @@ function update(){
       if(!deck)loadCollection(true);
     }
   }
+  const secondsLeft=flying?Math.max(1,Math.ceil((flight.deadline-now())/1000)):0;
+  const note=firstLoad?'Connecting to the airfield'
+    :!online?'Last known flight state'
+    :landed?'Specimen ready to view'
+    :secondsLeft?(held?'Invite a pilot':'Send your gust')+' · '+secondsLeft+'s left'
+    :'Waiting for the first gust';
+  const flightNote=$('flight-note');
+  if(flightNote.textContent!==note)flightNote.textContent=note;
   $('airtime').textContent=flight?flightTime(Math.min(now(),flight.deadline)-flight.started):'00:00:00';
   $('altitude').textContent=(flight?altitude(flight,now()):0).toFixed(1);
 }
