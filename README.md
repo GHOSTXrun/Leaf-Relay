@@ -58,3 +58,20 @@ Use two separate browser profiles to verify: send a gust, copy the invitation li
 - https://github.com/cloudflare/workers-sdk
 - https://developers.cloudflare.com/d1/worker-api/prepared-statements/
 - https://developers.cloudflare.com/workers/wrangler/configuration/
+
+
+## Community treasury operation
+
+The treasury page at `/treasury.html` starts pending. Publish the mint, rewards wallet, buyback wallet, beneficiary, fee split in basis points and lock duration in `public/treasury.js` after approving the policy. Use public addresses only.
+
+1. Identify the Pump coin's pairing and existing fee configuration. For eligible creator-fee coins, approve the split and destination wallets before changing sharing recipients. Pump's final shareholder update revokes its admin. Leave recurring transactions under wallet control.
+2. Claim and distribute the creator fees. Use the rewards wallet to pay approved community rewards. Keep this budget distinct from the buyback allocation.
+3. For the buyback allocation, get an executable quote for the exact LEAFUP mint from Jupiter if it supports the pair. An authorized signer reviews the amount, destination, fees and minimum received before signing. Wait for finalization and check the token amount actually received.
+4. Deposit the received tokens into a Streamflow Token Lock. Record the lock account, beneficiary, unlock time and token amount. Confirm that the lock cannot be cancelled or transferred under the approved policy before publishing.
+5. Publish each fee cycle as a batch in `public/treasury.js`. Required fields are `label` and `feeClaim`. Add `reward`, `buyback`, `lock` (transaction signatures), and `lockAccount` (public address) as those steps finalize. Check the signatures and amounts in Solana Explorer first. Reconcile any unspent funds and fees separately. An omitted record is shown by the absence of its transaction link.
+
+The Worker serves the public ledger and uses no signing keys. Community game participation and browser-pilot counts do not create an on-chain payout entitlement.
+
+- Pump creator fee sharing: https://github.com/pump-fun/pump-public-docs/blob/main/docs/instructions/CREATOR_FEE_SHARING.md
+- Jupiter order and execute: https://github.com/jup-ag/docs/blob/main/swap/order-and-execute.mdx
+- Streamflow Token Lock: https://github.com/streamflow-finance/js-sdk/blob/master/packages/stream/README.md
