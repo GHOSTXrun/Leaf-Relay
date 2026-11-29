@@ -1,0 +1,12 @@
+{
+  "name": "leafup-airfield",
+  "main": "dist/server/index.js",
+  "compatibility_date": "2026-01-01",
+  "build": { "command": "npm run build" },
+  "d1_databases": [{
+    "binding": "DB",
+    "database_name": "leafup-flights",
+    "database_id": "REPLACE_WITH_YOUR_D1_DATABASE_ID",
+    "migrations_dir": "drizzle"
+  }]
+}

@@ -1,0 +1,35 @@
+import fs from 'node:fs';
+const root = new URL('../',import.meta.url);
+const source = f => fs.readFileSync(new URL(f,root),'utf8');
+const types = {html:'text/html; charset=utf-8',css:'text/css; charset=utf-8',js:'text/javascript; charset=utf-8',webp:'image/webp',svg:'image/svg+xml',woff2:'font/woff2'};
+const assets={};
+function addDirectory(path='') {
+  for(const entry of fs.readdirSync(new URL('public/'+path,root),{withFileTypes:true})) {
+    const name=path+entry.name;
+    if(entry.isDirectory()){addDirectory(name+'/');continue;}
+    const ext=name.split('.').pop(),binary=['woff2','webp'].includes(ext);
+    assets[name==='index.html'?'/':'/'+name]=[types[ext],binary,fs.readFileSync(new URL('public/'+name,root)).toString(binary?'base64':'utf8')];
+  }
+}
+addDirectory();
+const files = source('public/physics.js').replaceAll('export ','')+'\n'+source('src/api.mjs').replace(/^import .+?;\n/,'').replace('export async function api','async function api');
+const handler = `
+export default { async fetch(request, env) {
+  const path = new URL(request.url).pathname;
+  try {
+    if (path === '/api/project' && request.method === 'GET') {
+      const mint = env.PUMPFUN_MINT || '';
+      return response({mint: /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(mint) ? mint : null});
+    }
+    if (path.startsWith('/api/')) return await api(request,env.DB);
+    if (!['GET','HEAD'].includes(request.method)) return new Response(null,{status:405});
+    const asset = ASSETS[path === '/index.html' ? '/' : path];
+    if (!Array.isArray(asset)) return new Response('Not found',{status:404});
+    const body = request.method==='HEAD' ? null : asset[1] ? Uint8Array.from(atob(asset[2]), c => c.charCodeAt(0)) : asset[2];
+    return new Response(body,{headers:{'content-type':asset[0],'x-content-type-options':'nosniff','cache-control':'no-cache'}});
+  } catch(e) { console.error('Flight service error',e.message); return response({error:'The airfield is reconnecting. Please retry.'},503); }
+} };
+`;
+fs.mkdirSync(new URL('dist/server/',root),{recursive:true});
+fs.writeFileSync(new URL('dist/server/index.js',root),'const ASSETS = '+JSON.stringify(assets)+';\n'+files+handler);
+console.log('Built flight worker and '+Object.keys(assets).length+' assets.');
