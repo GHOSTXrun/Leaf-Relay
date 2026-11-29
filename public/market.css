@@ -128,3 +128,19 @@
 }
 
 .holder-pager{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0;font-size:.82rem;color:var(--muted)}
+
+#market-leaf {
+  animation: market-hover 6.8s ease-in-out infinite;
+}
+#market-leaf.market-wind {
+  animation: market-hover 6.8s ease-in-out infinite, market-wind .75s ease-out;
+}
+@keyframes market-hover {
+  0%, 100% { translate: -7px 2px; rotate: -3deg; }
+  28% { translate: 3px -10px; rotate: 3deg; }
+  60% { translate: 12px -4px; rotate: 6deg; }
+  82% { translate: 1px 5px; rotate: 0deg; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #market-leaf, #market-leaf.market-wind { animation: none; }
+}
