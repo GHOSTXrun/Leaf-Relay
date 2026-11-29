@@ -21,6 +21,21 @@ caButton.onclick = async () => {
     caStatus.textContent = 'CA selected. Copy it from the page.';
   }
 };
+let windTimer;
+function playBreeze() {
+  const scene = $('market-scene'), leaf = $('market-leaf');
+  clearTimeout(windTimer);
+  scene.classList.remove('wind-pulse');
+  leaf.classList.remove('market-wind');
+  void scene.offsetWidth;
+  scene.classList.add('wind-pulse');
+  leaf.classList.add('market-wind');
+  windTimer = setTimeout(() => {
+    scene.classList.remove('wind-pulse');
+    leaf.classList.remove('market-wind');
+  },950);
+}
+$('stir-breeze').onclick = playBreeze;
 let lastHolders = null;
 const statuses = {
   prelaunch: 'Awaiting token launch',
@@ -58,11 +73,7 @@ function renderHolders(data) {
   $('holder-state').textContent = label;
   if (!Array.isArray(data.wallets) || !Number.isSafeInteger(data.holders)) return;
   $('market-holders').textContent = count.format(data.holders);
-  const leaf = $('market-leaf');
-  if (data.status==='live' && lastHolders!==null && data.holders>lastHolders) {
-    leaf.classList.remove('market-wind');
-    requestAnimationFrame(() => leaf.classList.add('market-wind'));
-  }
+  if (data.status==='live' && lastHolders!==null && data.holders>lastHolders) playBreeze();
   lastHolders = data.holders;
   const rows = data.wallets.map(({address,balance},index)=>{
     const tr = document.createElement('tr');
