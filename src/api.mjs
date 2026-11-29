@@ -49,8 +49,8 @@ export async function api(req, db, clock = Date.now) {
     const before = Number(url.searchParams.get('before') || Number.MAX_SAFE_INTEGER);
     if (!Number.isSafeInteger(before) || before < 1) return response({error:'Invalid page.'},400);
     const rows = (await db.prepare('SELECT * FROM flights WHERE deadline<=? AND flight<? ORDER BY flight DESC LIMIT 13').bind(now,before).all()).results;
-    const { leaves } = await db.prepare('SELECT COUNT(*) AS leaves FROM flights WHERE deadline<=?').bind(now).first();
-    return response({flights:rows.slice(0,12).map(r=>publicFlight(r,null,now)),more:rows.length>12,leaves});
+    const { leaves, relays } = await db.prepare('SELECT COUNT(*) AS leaves, COUNT(CASE WHEN steps>1 THEN 1 END) AS relays FROM flights WHERE deadline<=?').bind(now).first();
+    return response({flights:rows.slice(0,12).map(r=>publicFlight(r,null,now)),more:rows.length>12,leaves,relays});
   }
   const token = await identity(req);
   if (method === 'GET' && /^\/api\/flights\/[1-9]\d{0,12}$/.test(path)) return detail(db,Number(path.split('/').pop()),now,token);

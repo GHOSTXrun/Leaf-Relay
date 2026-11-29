@@ -148,14 +148,15 @@ document.querySelectorAll('dialog').forEach(d=>{
 });
 $('name-form').onsubmit=async e=>{e.preventDefault();try{await join();const r=await api('name',{name:$('pilot-name').value});pilot=r.name;$('name-status').textContent='Saved for your next gust.';}catch(err){$('name-status').textContent=err.message;}};
 function littleLeaf(){const img=new Image();img.src='/assets/maple.webp';img.alt='';return img;}
-function updateTree(leaves){
+function updateTree(leaves,relays){
   const label = `${leaves} ${leaves===1?'leaf':'leaves'} on the community tree`;
   $('tree-count').textContent=label;
   $('archive-tree-count').textContent=label;
+  $('tree-relays').textContent=relays+' completed '+(relays===1?'relay':'relays');
 }
 async function refreshPeek(){
   try{
-    const {flights,leaves}=await api('archive');updateTree(leaves);const f=flights[0];if((f?.id||0)===peekId)return;
+    const {flights,leaves,relays}=await api('archive');updateTree(leaves,relays);const f=flights[0];if((f?.id||0)===peekId)return;
     peekId=f?.id||0;const box=$('archive-peek');box.replaceChildren(littleLeaf());
     if(!f){box.append(node('span','','Every landed leaf becomes a specimen.'));return;}
     const link=node('button','','Specimen '+serial(f.id)+' · '+flightTime(f.deadline-f.started)+' aloft');link.onclick=()=>openSpec(f.id);box.append(link);
@@ -209,7 +210,7 @@ async function loadCollection(reset){
   try{
     const page=await api('archive'+(archiveCursor?'?before='+archiveCursor:''));
     if(generation!==archiveGeneration)return;
-    updateTree(page.leaves);
+    updateTree(page.leaves,page.relays);
     const box=$('collection');if(reset){box.replaceChildren();renderTree(page.flights);}
     if(!page.flights.length&&reset){
       const empty=node('div','archive-empty');empty.append(littleLeaf(),node('h2','','The first page is blank.'),node('p','','Start a flight and let it land to press the first specimen.'));box.append(empty);
