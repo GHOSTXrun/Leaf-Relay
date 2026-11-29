@@ -17,7 +17,9 @@ document.querySelectorAll('[data-icon]').forEach(el=>icon(el,el.dataset.icon));
 const sky=makeSky($('scene'),$('sky'),$('tracker'),$('leaf'));
 let flight=null,recent=[],pilot='',online=false,joining=null,offset=0,inflight=false,sending=false,pendingKey=null,firstLoad=true,deck=true;
 let stamp='',recentStamp='',lastLanding=0,compiled=null,archiveCursor=null,archiveGeneration=0,peekId=-1,noticeTimer=0;
-let archiveBusy=false,specToken=0,sharedId=0;
+let archiveBusy=false,specToken=0;
+let sharedId=Number(new URLSearchParams(location.search).get('flight'));
+if(!Number.isSafeInteger(sharedId)||sharedId<1||sharedId>9999999999999)sharedId=0;
 const now=()=>Date.now()+offset;
 const active=()=>flight&&now()<flight.deadline;
 const nextId=()=>active()?flight.id:(flight?.id||0)+1;
@@ -48,6 +50,7 @@ function renderFeed(){
 }
 function update(){
   const flying=Boolean(active()),landed=Boolean(flight&&!flying),held=flying&&flight.mine;
+  $('shared-specimen').hidden=!(sharedId&&flight&&(flight.id>sharedId||(flight.id===sharedId&&landed)));
   const key=[online,sending,flight?.id,flight?.gusts,landed,held,firstLoad].join('|');
   if(key!==stamp){
     stamp=key;
@@ -231,12 +234,24 @@ async function openSpec(id){
 }
 $('download').onclick=()=>{$('print').toBlob(blob=>{if(!blob)return;const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='LEAFUP-specimen-'+serial(compiled)+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);},'image/png');};
 $('spec-link').onclick=()=>shareFlight(compiled,true);
+$('shared-specimen').onclick=()=>openSpec(sharedId);
+$('relay-again').onclick=()=>{
+  sharedId=0;
+  const url=new URL(location.href);
+  url.searchParams.delete('flight');
+  history.replaceState(history.state,'',url);
+  $('specimen').close();
+  navigate('deck');
+  update();
+  $('gust').focus();
+};
 let lastReadout=0;
 function frame(t){if(deck&&!document.hidden){sky.draw(t,flight,now());if(t-lastReadout>110){update();lastReadout=t;}}requestAnimationFrame(frame);}
 requestAnimationFrame(frame);
 renderTree([]);
 api('project').then(({mint})=>{if(mint){$('token-link').href='https://pump.fun/coin/'+encodeURIComponent(mint);$('token-row').hidden=false;}}).catch(()=>{});
-await sync();await refreshPeek();
-sharedId=Number(new URLSearchParams(location.search).get('flight'));if(Number.isSafeInteger(sharedId)&&sharedId>0)openSpec(sharedId);
+await sync();
+if(sharedId)openSpec(sharedId);
+refreshPeek();
 async function poll(){if(!document.hidden){await sync();if(peekId===-1)refreshPeek();}setTimeout(poll,active()?1400:3200);}setTimeout(poll,1500);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){sync();refreshPeek();if(!deck)loadCollection(true);}});
