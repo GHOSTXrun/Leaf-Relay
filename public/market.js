@@ -3,6 +3,24 @@ import { batches } from './treasury-data.js';
 const $ = id => document.getElementById(id);
 const dollars = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
 const count = new Intl.NumberFormat('en-US');
+let tokenMint = '';
+const caButton = $('sidebar-ca');
+const caStatus = $('sidebar-ca-status');
+caButton.onclick = async () => {
+  if (!tokenMint) return;
+  try {
+    await navigator.clipboard.writeText(tokenMint);
+    caStatus.textContent = 'CA copied.';
+  } catch {
+    $('market-address').scrollIntoView({block:'center'});
+    const selection = getSelection();
+    const range = document.createRange();
+    range.selectNodeContents($('market-mint'));
+    selection.removeAllRanges();
+    selection.addRange(range);
+    caStatus.textContent = 'CA selected. Copy it from the page.';
+  }
+};
 let lastHolders = null;
 const statuses = {
   prelaunch: 'Awaiting token launch',
@@ -19,6 +37,11 @@ function render(data) {
     $('market-coin').href = 'https://pump.fun/coin/' + encodeURIComponent(data.mint);
     $('market-coin').hidden = false;
     $('market-mint').textContent = data.mint;
+    tokenMint = data.mint;
+    caButton.textContent = 'CA: ' + tokenMint.slice(0,5) + '…' + tokenMint.slice(-5);
+    caButton.title = tokenMint;
+    caButton.setAttribute('aria-label','Copy token contract address');
+    caButton.disabled = false;
     $('market-address').hidden = false;
   }
   if (!Number.isFinite(data.marketCap)) return;
