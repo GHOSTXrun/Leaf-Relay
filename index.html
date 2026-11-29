@@ -1,30 +1,48 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Follow Leaf Relay: market cap sets the leaf’s height and the holder count becomes its wind.">
-<title>Leaf Relay</title>
+<meta name="theme-color" content="#20110c">
+<meta name="description" content="Leaf Relay 把 Solana 代币的市值和持币地址数变成一场红枫飞行。">
+<title>Leaf Relay｜红枫飞行观测站</title>
 <link rel="icon" type="image/jpeg" href="./public/assets/leaf-relay-logo.jpg">
+<link rel="preload" as="image" href="./public/assets/autumn-valley.jpg">
 <style>
-:root{color-scheme:light}
-body{margin:0;min-height:100svh;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 30%,#fff9ec,#f4eee3 70%);color:#211a16;font:17px/1.6 system-ui,sans-serif}
-main{max-width:35rem;padding:28px;text-align:center}
-img{width:min(210px,60vw);height:auto;border-radius:50%}
-h1{margin:0;font:italic clamp(3rem,10vw,6rem)/1 Georgia,serif}
-p{color:#594b41;margin:18px auto 24px;max-width:34ch}
-a{color:#a53323}
-.play{display:inline-block;padding:10px 22px;border-radius:5px;background:#a53323;color:#fffaf1;font-weight:700;text-decoration:none}
-a:focus-visible{outline:2px solid #a53323;outline-offset:4px}
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;display:grid;align-items:center;background:#20110c;color:#fff1d8;font:17px/1.6 system-ui,"Microsoft YaHei",sans-serif}
+.landscape{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.landscape::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#200e0de8 0%,#29110dbc 34%,#29110d28 72%),linear-gradient(0deg,#21100eda,transparent 44%);z-index:1}
+.valley{width:100%;height:100%;object-fit:cover;object-position:center 53%}
+.leaf{position:absolute;top:54%;left:72%;width:clamp(160px,26vw,435px);height:auto;z-index:2;transform:translate(-50%,-50%) rotate(-10deg);filter:drop-shadow(0 14px 18px #280d08bd)}
+main{position:relative;z-index:3;width:min(100%,1350px);margin:auto;padding:38px clamp(25px,8vw,124px)}
+.brand{display:flex;align-items:center;gap:12px;font:700 19px/1.1 Georgia,serif;letter-spacing:.04em}
+.brand img{width:38px;height:38px;border-radius:50%;border:1px solid #c98961}
+h1{margin:18px 0 0;font:600 clamp(58px,9vw,142px)/.92 Georgia,serif;letter-spacing:-.066em}
+.tagline{margin:21px 0 8px;color:#ffc492;font-size:clamp(20px,2.3vw,34px);font-weight:700}
+.description{max-width:24em;margin:0 0 25px;color:#ffe6ce}
+.play{display:inline-flex;align-items:center;gap:13px;min-height:47px;padding:8px 19px;border:1px solid #e68858;border-radius:7px;background:#a83220;color:#fff7ea;font-weight:700;text-decoration:none}
+.play:hover{background:#ba442d}
+.play:focus-visible{outline:2px solid #ffe6c2;outline-offset:4px}
+@media(max-width:680px){
+body{align-items:end}
+main{padding:32px 23px max(37px,env(safe-area-inset-bottom))}
+.valley{object-position:57% center}
+.leaf{top:30%;left:59%;width:min(53vw,245px)}
+.landscape::after{background:linear-gradient(0deg,#200e0df5 0%,#29110dd9 29%,#29110d23 63%)}
+h1{font-size:clamp(54px,14vw,92px)}
+}
 </style>
 </head>
 <body>
+<div class="landscape" aria-hidden="true"><img class="valley" src="./public/assets/autumn-valley.jpg" width="1080" height="720" alt=""><img class="leaf" src="./public/assets/maple.webp" alt=""></div>
 <main>
-<img src="./public/assets/leaf-relay-logo.jpg" width="1024" height="1024" alt="">
+<div class="brand"><img src="./public/assets/leaf-relay-logo.jpg" width="38" height="38" alt=""><span>Solana · 红枫飞行观测站</span></div>
 <h1>Leaf Relay</h1>
-<p>Follow the token’s flight. Market cap moves the leaf and current holders count as gusts.</p>
-<a class="play" href="https://leafup-airfield.jfj22342.workers.dev/">Open the flight dashboard</a>
-<p><a href="./PLAY.html">Open the offline practice demo</a></p>
+<p class="tagline">市值决定高度，持仓带来风。</p>
+<p class="description">看一片红枫随代币市值升降。每个当前持币地址，都对应一阵风。</p>
+<a class="play" href="https://leafup-airfield.jfj22342.workers.dev/">进入正式飞行台 <span aria-hidden="true">→</span></a>
 </main>
 </body>
 </html>
