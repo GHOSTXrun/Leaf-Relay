@@ -1,0 +1,40 @@
+name: Community contribution
+description: Submit a relay event or gameplay feedback for review.
+title: "[Contribution] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This submission is public. Share only public links and evidence you have permission to share.
+        Rewards are pending treasury activation. An issue records the contribution for review.
+  - type: dropdown
+    id: contribution_type
+    attributes:
+      label: Type of contribution
+      options:
+        - Organized a relay event
+        - Submitted actionable gameplay feedback
+        - Other community contribution
+    validations:
+      required: true
+  - type: textarea
+    id: contribution
+    attributes:
+      label: What did you contribute?
+      description: Describe your role and the result. For feedback, include what happened and what would improve the game.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Public evidence
+      description: Add a specimen link, public event recap, reproduction steps or another verifiable record.
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Public submission
+      options:
+        - label: I have removed private contact details and wallet credentials from this submission.
+          required: true
