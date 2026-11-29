@@ -1,6 +1,6 @@
-# LEAFUP
+# Leaf Relay
 
-A multiplayer wind relay. Everyone watching the same server sees one flight. Send a gust with Space, a tap or an upward swipe. Pass the link to someone else before the leaf lands. Landed flights become illustrated specimens with downloadable PNGs.
+A live multiplayer wind relay. Open the [flight deck](https://leafup-airfield.jfj22342.workers.dev/), lift the shared maple leaf with Space, a tap or an upward swipe, and send the invitation to another pilot before the timer runs out. A different pilot must take the next turn. Every landing produces a shareable PNG specimen and adds a leaf to the community tree. A new pilot counts toward the invitation milestone after their first accepted gust.
 
 ## Run locally
 
@@ -70,7 +70,7 @@ The treasury page at `/treasury.html` starts pending. Publish the mint, rewards 
 
 1. Identify the Pump coin's pairing and existing fee configuration. For eligible creator-fee coins, approve the split and destination wallets before changing sharing recipients. Pump's final shareholder update revokes its admin. Leave recurring transactions under wallet control.
 2. Claim and distribute the creator fees. Use the rewards wallet to pay approved community rewards. Keep this budget distinct from the buyback allocation.
-3. For the buyback allocation, get an executable quote for the exact LEAFUP mint from Jupiter if it supports the pair. An authorized signer reviews the amount, destination, fees and minimum received before signing. Wait for finalization and check the token amount actually received.
+3. For the buyback allocation, get an executable quote for the exact Leaf Relay mint from Jupiter if it supports the pair. An authorized signer reviews the amount, destination, fees and minimum received before signing. Wait for finalization and check the token amount actually received.
 4. Deposit the received tokens into a Streamflow Token Lock. Record the lock account, beneficiary, unlock time and token amount. Confirm that the lock cannot be cancelled or transferred under the approved policy before publishing.
 5. Publish each fee cycle as a batch in `public/treasury.js`. Required fields are `label` and `feeClaim`. Add `reward`, `buyback`, `lock` (transaction signatures), and `lockAccount` (public address) as those steps finalize. Check the signatures and amounts in Solana Explorer first. Reconcile any unspent funds and fees separately. An omitted record is shown by the absence of its transaction link.
 

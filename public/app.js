@@ -119,8 +119,8 @@ async function copyLink(url){
 }
 async function shareFlight(id, landed = false){
   const invite = !landed && active() && flight.mine && flight.id===id ? outgoingInvite : null;
-  const data = {title:'LEAFUP', url:targetUrl(id,invite)};
-  if(id) data.text = landed ? 'View our LEAFUP specimen.' : 'Take the next turn in my LEAFUP relay.';
+  const data = {title:'Leaf Relay', url:targetUrl(id,invite)};
+  if(id) data.text = landed ? 'View our Leaf Relay specimen.' : 'Take the next turn in my Leaf Relay relay.';
   if(navigator.share){
     try{await navigator.share(data);return;}
     catch(error){if(error.name==='AbortError')return;}
@@ -155,7 +155,7 @@ function navigate(tab){
   $('nav-deck').removeAttribute('aria-current');$('nav-archive').removeAttribute('aria-current');$(deck?'nav-deck':'nav-archive').setAttribute('aria-current','page');
   if(!deck)loadCollection(true);scrollTo(0,0);
 }
-$('nav-deck').onclick=()=>navigate('deck');$('nav-archive').onclick=$('browse').onclick=()=>navigate('archive');
+$('nav-deck').onclick=()=>navigate('deck');$('nav-archive').onclick=$('browse').onclick=$('community-tree-link').onclick=()=>navigate('archive');
 $('nav-guide').onclick=()=>{$('name-status').textContent='';$('pilot-name').value=pilot;$('guide').showModal();};
 document.querySelectorAll('dialog').forEach(d=>{
   d.querySelector('.close').onclick=()=>d.close();
@@ -272,7 +272,7 @@ async function openSpec(id){
     compiled=id;if(!$('specimen').open)$('specimen').showModal();
   }catch(e){toast(e.message);}
 }
-$('download').onclick=()=>{$('print').toBlob(blob=>{if(!blob)return;const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='LEAFUP-specimen-'+serial(compiled)+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);},'image/png');};
+$('download').onclick=()=>{$('print').toBlob(blob=>{if(!blob)return;const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Leaf-Relay-specimen-'+serial(compiled)+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);},'image/png');};
 $('spec-link').onclick=()=>shareFlight(compiled,true);
 $('shared-specimen').onclick=()=>openSpec(sharedId);
 $('relay-again').onclick=()=>{

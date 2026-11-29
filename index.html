@@ -1,12 +1,30 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="refresh" content="0; url=./PLAY.html">
-  <title>LEAFUP</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A live multiplayer wind relay. Lift a maple leaf and pass the next gust to another pilot.">
+<title>Leaf Relay</title>
+<link rel="icon" type="image/jpeg" href="./public/assets/leaf-relay-logo.jpg">
+<style>
+:root{color-scheme:dark}
+body{margin:0;min-height:100svh;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 36%,#2d2018,#151411 65%);color:#f7edde;font:17px/1.6 system-ui,sans-serif}
+main{max-width:35rem;padding:28px;text-align:center}
+img{width:min(210px,60vw);height:auto;mix-blend-mode:screen}
+h1{margin:0;font:italic clamp(3rem,10vw,6rem)/1 Georgia,serif}
+p{color:#d8c4b0;margin:18px auto 24px;max-width:34ch}
+a{color:#ffc29c}
+.play{display:inline-block;padding:10px 22px;border-radius:5px;background:#ffa171;color:#231811;font-weight:700;text-decoration:none}
+a:focus-visible{outline:2px solid #f7edde;outline-offset:4px}
+</style>
 </head>
 <body>
-  <a href="./PLAY.html">Play the LEAFUP demo</a>
+<main>
+<img src="./public/assets/leaf-relay-logo.jpg" width="1024" height="1024" alt="">
+<h1>Leaf Relay</h1>
+<p>Keep one shared maple leaf in the air. Send a gust, then invite another pilot to take the next turn.</p>
+<a class="play" href="https://leafup-airfield.jfj22342.workers.dev/">Play the live relay</a>
+<p><a href="./PLAY.html">Open the offline practice demo</a></p>
+</main>
 </body>
 </html>

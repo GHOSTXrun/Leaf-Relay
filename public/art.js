@@ -105,7 +105,7 @@ export async function drawSpecimen(canvas,flight,events) {
     p.lineWidth=1.2+Math.min(3,delay*.15);p.strokeStyle='rgba(255,220,142,.87)';
     p.beginPath();p.moveTo(pw*x,ph*y);p.quadraticCurveTo(pw*(x+side*reach*.6),ph*(y-.035),pw*(x+side*reach),ph*(y-.07-.13*(1+Math.sin(delay))*.5));p.stroke();
   });
-  c.drawImage(paper,(w-pw)/2,92);c.fillStyle='#c9c7a9';c.font='17px monospace';c.fillText('LEAFUP   /   HERBARIUM',55,65);
+  c.drawImage(paper,(w-pw)/2,92);c.fillStyle='#c9c7a9';c.font='17px monospace';c.fillText('LEAF RELAY   /   HERBARIUM',55,65);
   c.textAlign='right';c.fillText('SPECIMEN '+serial(flight.id),w-55,65);c.textAlign='left';
   c.fillStyle='#f2ecd6';c.font='italic 58px Georgia';c.fillText('Flight '+serial(flight.id),55,610);
   c.font='20px monospace';c.fillStyle='#dacb98';c.fillText(flightTime(flight.deadline-flight.started)+' AIRTIME    /    '+flight.gusts+' GUST'+(flight.gusts===1?'':'S')+'    /    '+flight.pilots+' PILOT'+(flight.pilots===1?'':'S'),56,663);

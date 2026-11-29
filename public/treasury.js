@@ -21,7 +21,7 @@ function appendLink(parent, label, kind, value){
 
 function renderPolicy(){
   const addresses = [
-    ['LEAFUP mint', policy?.mint],
+    ['Leaf Relay mint', policy?.mint],
     ['Community rewards wallet', policy?.rewardsWallet],
     ['Buyback wallet', policy?.buybackWallet],
     ['Lock beneficiary', policy?.lockBeneficiary]

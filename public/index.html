@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#11130f"><meta name="description" content="One red leaf. One shared sky. Send a gust and pass the next turn to someone else.">
-<meta property="og:title" content="LEAFUP — Keep it aloft"><meta property="og:description" content="One red leaf. One shared sky. Take your turn.">
-<title>LEAFUP — Flight Deck</title><link rel="icon" href="/assets/maple.webp"><link rel="stylesheet" href="/style.css">
+<meta property="og:title" content="Leaf Relay — Keep it aloft"><meta property="og:image" content="https://leafup-airfield.jfj22342.workers.dev/assets/leaf-relay-logo.jpg"><meta property="og:description" content="One red leaf. One shared sky. Take your turn.">
+<title>Leaf Relay — One shared wind relay</title><link rel="icon" type="image/jpeg" href="/assets/leaf-relay-logo.jpg"><link rel="stylesheet" href="/style.css">
 </head>
-<body>
+<body class="relay-site">
 <header class="mast"><div class="mast-in">
-<a class="wordmark" href="/" aria-label="Leafup home"><img src="/assets/maple.webp" alt="">LEAFUP</a>
+<a class="wordmark" href="/" aria-label="Leaf Relay home"><img src="/assets/leaf-relay-logo.jpg" width="42" height="42" alt="">Leaf Relay</a>
 <nav aria-label="Main navigation"><button id="nav-deck" aria-current="page">Flight deck</button><button id="nav-archive">Herbarium</button><button id="nav-guide">Field guide</button></nav>
 <div class="mast-right"><span id="system"><i></i><span>Connecting</span></span><button class="sound" id="sound" aria-label="Turn sound on" aria-pressed="false"><span class="icon" data-icon="mute"></span></button></div>
 </div></header>
@@ -20,7 +20,7 @@
 <div class="hero">
 <div class="eyebrow"><span class="signalmark"><i></i><i></i><i></i><i></i></span> GLOBAL WIND RELAY</div>
 <h1>Keep it<br><em>aloft.</em></h1>
-<p>One red leaf. One shared sky.<br>Send a gust, then pass it on.</p>
+<p>Keep one shared maple leaf in the air. Send a gust, then invite someone to take the next turn.</p>
 <div class="actions"><button class="gust" id="gust" disabled><span class="icon" data-icon="wind"></span><span id="gust-text">Send a gust</span></button><button class="share" id="share" aria-label="Share flight link" title="Share flight link"><span class="icon" data-icon="link"></span></button></div>
 <span class="key-hint"><span class="desktop-hint"><kbd>SPACE</kbd> to send wind</span><span class="touch-hint">Swipe up to send wind</span></span>
 </div>
@@ -36,11 +36,33 @@
 </div>
 <button type="button" id="shared-specimen" class="quiet-button" hidden>View shared flight specimen</button><div class="below"><section class="feed"><div class="panel-head"><h2><span class="icon" data-icon="activity"></span> Relay log</h2><span class="quiettag">THIS FLIGHT</span></div><ul id="feed"></ul></section>
 <section class="spec-entry"><div class="panel-head"><h2><span class="icon" data-icon="book"></span> Herbarium</h2><button id="browse" class="text-button">View archive</button></div><div class="archive-peek" id="archive-peek"><img alt="" src="/assets/maple.webp"><span>Every landed leaf becomes a specimen.</span></div><p class="meter-extra" id="tree-count"></p></section></div>
+<section class="relay-guide" aria-labelledby="relay-guide-title">
+  <div>
+    <h2 id="relay-guide-title">How to play</h2>
+    <ol class="relay-steps">
+      <li><strong>Lift the leaf</strong><p>Tap Send a gust, press Space, or swipe up on the flight deck.</p></li>
+      <li><strong>Pass the wind</strong><p>Choose Invite a pilot. A second player opens the link and sends a gust before the timer runs out. The same pilot cannot take two turns in a row.</p></li>
+      <li><strong>Keep the flight</strong><p>When the leaf lands, open its specimen in the Herbarium. See who took each turn, then save or share the illustrated PNG.</p></li>
+    </ol>
+  </div>
+  <div class="relay-story">
+    <img src="/assets/leaf-relay-logo.jpg" width="1024" height="1024" loading="lazy" alt="">
+    <div>
+      <h2>One flight grows the tree</h2>
+      <p>Every landing adds a leaf to the community tree. A new pilot who arrives through an invite counts toward the next milestone after their first gust.</p>
+      <button type="button" class="quiet-button" id="community-tree-link">Explore the community tree</button>
+    </div>
+  </div>
+</section>
+<section class="relay-treasury" aria-labelledby="relay-treasury-title">
+  <div><h2 id="relay-treasury-title">Community treasury</h2><p>The approved plan assigns 40% of the treasury’s share of creator fees to verified community contributions and 60% to buybacks with a 365-day lock. The treasury is pending token launch.</p></div>
+  <a href="/treasury.html" class="quiet-button">View treasury policy</a>
+</section>
 </section>
 <section id="archive" hidden><div class="section-bar"><span><span class="icon" data-icon="book"></span> AIRFIELD <b>/</b> <strong>HERBARIUM</strong></span></div><div class="archive-top"><div class="eyebrow">FLIGHT ARCHIVE</div><h1>The <em>herbarium.</em></h1><p>A pressed leaf for every landing. Open a specimen to read its flight.</p></div><section class="community-tree" aria-labelledby="community-tree-title"><div class="tree-heading"><h2 id="community-tree-title">Community tree</h2><div><p id="archive-tree-count"></p><p id="tree-relays"></p></div></div><div class="tree-canopy"><canvas id="tree-branches" width="900" height="450" aria-hidden="true"></canvas><div id="tree-leaves"></div></div><p id="tree-hint">Each landing adds a leaf.</p><div class="invite-growth"><label id="invite-goal-label" for="invite-goal">Invited pilot milestone</label><progress id="invite-goal" max="10" value="0"></progress></div></section><div id="collection"></div><button id="more" class="quiet-button" hidden>Load older flights</button></section>
-<footer><a href="/treasury.html">Community treasury</a><span><i class="mini-leaf"></i> LEAFUP</span><span>One leaf. Shared air.</span></footer>
+<footer><a href="/treasury.html">Community treasury</a><span><i class="mini-leaf"></i> Leaf Relay</span><span>One leaf. Shared air.</span></footer>
 </main>
-<dialog id="guide"><div class="modal-top"><div class="eyebrow">FIELD GUIDE</div><button class="close" aria-label="Close field guide">×</button></div><h2>Take a turn.</h2><ol class="guide-steps"><li><b>Send the first gust.</b><p>Press Space, swipe up on the flight deck, or tap the wind button. The leaf lifts into the air.</p></li><li><b>Hand it off.</b><p>After your gust, choose Invite a pilot to share the flight. A different browser profile must send the next gust before the leaf lands. You can take another turn after theirs.</p></li><li><b>Keep the specimen.</b><p>When a flight ends, its gusts form the golden veins of a unique maple leaf. Find it in the herbarium.</p></li></ol><form id="name-form"><label for="pilot-name">Your pilot name</label><div><input id="pilot-name" maxlength="20" minlength="2" required autocomplete="off"><button class="quiet-button" type="submit">Save</button></div><small id="name-status" role="status"></small></form><p id="token-row" hidden><a id="token-link" target="_blank" rel="noopener noreferrer">View $LEAFUP on Pump.fun</a></p></dialog>
+<dialog id="guide"><div class="modal-top"><div class="eyebrow">FIELD GUIDE</div><button class="close" aria-label="Close field guide">×</button></div><h2>Take a turn.</h2><ol class="guide-steps"><li><b>Send the first gust.</b><p>Press Space, swipe up on the flight deck, or tap the wind button. The leaf lifts into the air.</p></li><li><b>Hand it off.</b><p>After your gust, choose Invite a pilot to share the flight. A different browser profile must send the next gust before the leaf lands. You can take another turn after theirs.</p></li><li><b>Keep the specimen.</b><p>When a flight ends, its gusts form the golden veins of a unique maple leaf. Find it in the herbarium.</p></li></ol><form id="name-form"><label for="pilot-name">Your pilot name</label><div><input id="pilot-name" maxlength="20" minlength="2" required autocomplete="off"><button class="quiet-button" type="submit">Save</button></div><small id="name-status" role="status"></small></form><p id="token-row" hidden><a id="token-link" target="_blank" rel="noopener noreferrer">View Leaf Relay on Pump.fun</a></p></dialog>
 <dialog id="specimen"><div class="modal-top"><div class="eyebrow">HERBARIUM / SPECIMEN</div><button class="close" aria-label="Close specimen">×</button></div><h2 id="spec-title">Flight specimen</h2><canvas id="print" width="1080" height="800" aria-label="Printable leaf specimen and flight statistics"></canvas><div class="spec-actions"><button class="gust" id="download"><span class="icon" data-icon="download"></span>Save PNG</button><button class="quiet-button" id="spec-link">Share specimen</button><button type="button" class="quiet-button" id="relay-again">Join the relay</button></div></dialog>
 <dialog id="copy-dialog"><div class="modal-top"><div class="eyebrow">SHARE</div><button class="close" aria-label="Close share link">×</button></div><h2>Pass the link.</h2><input id="manual-link" readonly aria-label="Shareable URL"></dialog>
 <div id="notice" role="status" aria-live="polite"></div>

@@ -1,13 +1,13 @@
 import fs from 'node:fs';
 const root = new URL('../',import.meta.url);
 const source = f => fs.readFileSync(new URL(f,root),'utf8');
-const types = {html:'text/html; charset=utf-8',css:'text/css; charset=utf-8',js:'text/javascript; charset=utf-8',webp:'image/webp',svg:'image/svg+xml',woff2:'font/woff2'};
+const types = {html:'text/html; charset=utf-8',css:'text/css; charset=utf-8',js:'text/javascript; charset=utf-8',webp:'image/webp',jpg:'image/jpeg',svg:'image/svg+xml',woff2:'font/woff2'};
 const assets={};
 function addDirectory(path='') {
   for(const entry of fs.readdirSync(new URL('public/'+path,root),{withFileTypes:true})) {
     const name=path+entry.name;
     if(entry.isDirectory()){addDirectory(name+'/');continue;}
-    const ext=name.split('.').pop(),binary=['woff2','webp'].includes(ext);
+    const ext=name.split('.').pop(),binary=['woff2','webp','jpg'].includes(ext);
     assets[name==='index.html'?'/':'/'+name]=[types[ext],binary,fs.readFileSync(new URL('public/'+name,root)).toString(binary?'base64':'utf8')];
   }
 }

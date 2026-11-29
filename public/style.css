@@ -30,3 +30,46 @@ dialog{width:min(500px,calc(100vw - 28px));max-height:90dvh;overflow:auto;border
 
 .invite-growth{display:grid;gap:8px;max-width:480px;margin:18px auto 0;color:var(--muted);font-size:.88rem}
 .invite-growth progress{width:100%;accent-color:var(--orange)}
+
+.relay-site {
+  --bg:#141412;
+  --sheet:#1e1b17;
+  --line:#433a2e;
+  --cream:#f7edde;
+  --muted:#c4b7a7;
+  --orange:#ffa171;
+}
+.relay-site .mast {background:#171512}
+.relay-site .wordmark {flex-shrink:0;gap:6px;font-family:var(--serif);font-weight:600;letter-spacing:-.04em;white-space:nowrap}
+.relay-site .wordmark img {width:42px;height:42px;mix-blend-mode:screen}
+.relay-site .scene {background:radial-gradient(ellipse at 69% 43%,#492819,#25251a 54%,#181b15 100%)}
+.relay-site .hero {max-width:min(44%,490px)}
+.relay-site .hero h1 {font-size:clamp(58px,7vw,108px)}
+.relay-site .hero p {max-width:38ch}
+.relay-site .hero .gust:not(:disabled) {background:#ff9662}
+.relay-guide,.relay-treasury {margin-top:30px;border:1px solid var(--line);background:var(--sheet);border-radius:8px}
+.relay-guide {display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,4vw,64px);padding:clamp(20px,3.5vw,46px)}
+.relay-guide h2,.relay-treasury h2 {font:italic clamp(27px,3vw,44px)/1.05 var(--serif)}
+.relay-steps {margin:18px 0 0;padding-left:24px}
+.relay-steps li {padding:6px 0 8px 6px}
+.relay-steps li::marker {color:var(--orange);font-family:var(--mono)}
+.relay-guide p,.relay-treasury p {color:var(--muted);margin-top:5px;max-width:60ch}
+.relay-story {display:grid;grid-template-columns:minmax(78px,28%) 1fr;align-items:center;gap:clamp(10px,2vw,26px);background:#241b16;border:1px solid var(--line);border-radius:6px;padding:clamp(12px,2vw,22px)}
+.relay-story img {width:100%;height:auto;mix-blend-mode:screen}
+.relay-story .quiet-button {margin-top:15px;text-align:left}
+.relay-treasury {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:15px;padding:clamp(20px,3vw,36px)}
+.relay-treasury .quiet-button {color:var(--cream);text-decoration:none}
+@media(max-width:900px) {
+  .relay-guide {grid-template-columns:1fr}
+  .relay-story {grid-template-columns:minmax(72px,112px) 1fr}
+}
+@media(max-width:610px) {
+  .relay-site .mast-in {height:auto;min-height:60px;flex-wrap:wrap;gap:0}
+  .relay-site .mast nav {order:3;width:100%;gap:24px;min-height:39px}
+  .relay-site .mast nav button {padding:4px 0 7px}
+  .relay-site .hero {max-width:calc(100% - 40px)}
+  .relay-site .hero h1 {font-size:clamp(42px,10vw,59px)}
+  .relay-site .scene {height:500px}
+  .relay-site #tracker {top:25%}
+  .relay-story {grid-template-columns:minmax(58px,21%) 1fr}
+}
