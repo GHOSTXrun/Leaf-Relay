@@ -6,9 +6,9 @@ function fieldTexture(w,h,mobile) {
   const xLead=mobile?.53:.67, yLead=mobile?.36:.55;
   // The air currents twist around the specimen. Every line has a fixed world position.
   c.lineWidth=.75;
-  for(let line=0;line<70;line++){
-    const v=(line-35)/35;
-    c.strokeStyle='rgba(191,158,91,'+(.10+.15*(.5+.5*Math.cos(line*.31)))+')';
+  for(let line=0;line<24;line++){
+    const v=(line-12)/12;
+    c.strokeStyle='rgba(191,158,91,'+(.045+.09*(.5+.5*Math.cos(line*.31)))+')';
     c.beginPath();
     for(let pixel=0;pixel<=w+3;pixel+=3){
       const x=pixel/w;
@@ -19,19 +19,15 @@ function fieldTexture(w,h,mobile) {
     }c.stroke();
   }
   // Dotted low-altitude topography makes displacement legible near touchdown.
-  for(let row=0;row<46;row++){
+  for(let row=0;row<14;row++){
     for(let col=0;col<205;col++){
-      const x=col/204, z=row/45;
+      const x=col/204, z=row/13;
       const ridge=.54+.13*Math.sin(5.6*x-.2)+.08*Math.cos(10*x+.6)+.055*Math.sin(x*20+z*2);
       const y=ridge+(.99-ridge)*z+.03*Math.sin(x*12-z*4);
-      const a=.05+.26*Math.pow(1-z,.7)*(.48+.52*Math.sin(13*x+z*9)**2);
+      const a=.035+.09*Math.pow(1-z,.7)*(.48+.52*Math.sin(13*x+z*9)**2);
       c.fillStyle='rgba(211,176,100,'+a+')';c.fillRect(x*w,y*h,1.1,1);
     }
   }
-  const shade=c.createLinearGradient(0,0,mobile?w*.38:w*.50,0);
-  shade.addColorStop(0,mobile?'rgba(25,28,21,.2)':'rgba(25,28,21,.95)');shade.addColorStop(1,'rgba(25,28,21,0)');
-  c.fillStyle=shade;c.fillRect(0,0,w,h);
-  if(mobile){const mask=c.createLinearGradient(0,h*.44,0,h);mask.addColorStop(0,'rgba(25,28,21,0)');mask.addColorStop(1,'rgba(25,28,21,.87)');c.fillStyle=mask;c.fillRect(0,0,w,h);}
   // Small plotting crosses rendered at grid intersections.
   c.strokeStyle='#b8b28c45';c.lineWidth=.8;
   for(let x=35;x<w;x+=108) for(let y=33;y<h;y+=108){

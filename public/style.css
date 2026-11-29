@@ -114,3 +114,41 @@ dialog{width:min(500px,calc(100vw - 28px));max-height:90dvh;overflow:auto;border
   .relay-steps {grid-template-columns:1fr;gap:13px}
   .relay-story,.relay-treasury {align-items:flex-start}
 }
+
+.relay-hero {grid-template-columns:minmax(0,.87fr) minmax(0,1.28fr);gap:clamp(28px,5vw,78px)}
+.relay-site .hero h1 {font-size:clamp(60px,7.8vw,113px);text-wrap:balance}
+.relay-site .hero h1 em {color:#9c3024}
+.relay-site .hero p {max-width:34ch}
+.relay-site .hero .actions {margin-top:28px}
+.relay-site .flight-panel {border-color:#543525;background:#251811}
+.relay-site .flight-panel .section-bar {padding-inline:18px}
+.relay-site .scene {
+  height:clamp(315px,33vw,480px);
+  background:#684434 url("/assets/autumn-valley.jpg") center 54% / cover no-repeat;
+}
+.relay-site .scene-grid {display:none}
+.relay-site .scene::after {
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(to bottom,#24150b25 0%,transparent 28%,transparent 62%,#1c0f0bc9 100%);
+  z-index:1;
+}
+.relay-site #tracker img {filter:drop-shadow(0 11px 15px #40140fd4) drop-shadow(0 0 16px #ffc48270)}
+.relay-site .alt-scale {right:16px;color:#fff2dc;text-shadow:0 1px 5px #250f0a}
+.relay-site .stage-label {
+  z-index:4;left:17px;right:17px;bottom:15px;top:auto;min-height:39px;
+  border:1px solid #f6d5ac66;border-radius:6px;padding:7px 11px;color:#fff3dc;
+  background:#281610e8;font-weight:700;letter-spacing:.1em;
+}
+.stage-countdown {margin-left:auto;font-variant-numeric:tabular-nums;color:#ffe0b5;letter-spacing:.02em}
+.stage-timer-track {position:absolute;z-index:4;left:18px;right:18px;bottom:15px;height:2px;pointer-events:none}
+.stage-timer-track::before {content:"";display:block;width:var(--flight-progress,0%);height:100%;background:#ffae70;border-radius:3px}
+@media(max-width:800px){
+  .relay-hero {grid-template-columns:1fr}
+  .relay-site .hero h1 {font-size:clamp(58px,12vw,94px)}
+}
+@media(max-width:610px){
+  .relay-site .scene {height:278px}
+  .relay-site .hero .actions {margin-top:19px}
+  .relay-site .stage-label {bottom:10px;left:10px;right:10px}
+  .stage-timer-track {bottom:10px;left:11px;right:11px}
+}

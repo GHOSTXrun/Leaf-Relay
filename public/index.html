@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f4eee3"><meta name="description" content="One red leaf. One shared sky. Send a gust and pass the next turn to someone else.">
 <meta property="og:title" content="Leaf Relay — Keep it aloft"><meta property="og:image" content="https://leafup-airfield.jfj22342.workers.dev/assets/leaf-relay-logo.jpg"><meta property="og:description" content="One red leaf. One shared sky. Take your turn.">
-<title>Leaf Relay — One shared wind relay</title><link rel="icon" type="image/jpeg" href="/assets/leaf-relay-logo.jpg"><link rel="stylesheet" href="/style.css">
+<title>Leaf Relay — One shared wind relay</title><link rel="icon" type="image/jpeg" href="/assets/leaf-relay-logo.jpg"><link rel="preload" href="/assets/autumn-valley.jpg" as="image"><link rel="stylesheet" href="/style.css">
 </head>
 <body class="relay-site">
 <header class="mast"><div class="mast-in">
@@ -26,7 +26,7 @@
 <canvas id="sky" aria-hidden="true"></canvas><div class="scene-grid"></div>
 <div id="tracker"><div class="orbit"></div><img id="leaf" src="/assets/maple.webp" alt="The relay's red maple leaf" draggable="false"></div>
 <div class="alt-scale" aria-hidden="true"><span>100</span><span>75</span><span>50</span><span>25</span><span>0 M</span></div>
-<div class="stage-label" id="stage-label"><i></i><span>ON STANDBY</span></div>
+<div class="stage-label" id="stage-label"><i></i><span>ON STANDBY</span><span class="stage-countdown" id="stage-countdown"></span></div><div id="stage-timer-track" class="stage-timer-track" aria-hidden="true"></div>
 </div>
 </div></div>
 <div class="instruments">

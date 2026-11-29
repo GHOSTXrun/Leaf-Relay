@@ -70,6 +70,11 @@ function update(){
     }
   }
   const secondsLeft=flying?Math.max(1,Math.ceil((flight.deadline-now())/1000)):0;
+  const stageTime=$('stage-countdown');
+  const remaining=online&&secondsLeft?secondsLeft+'s to land':'';
+  if(stageTime.textContent!==remaining)stageTime.textContent=remaining;
+  const fraction=online&&flying?Math.max(0,Math.min(1,(flight.deadline-now())/(flight.deadline-flight.at))):0;
+  $('stage-timer-track').style.setProperty('--flight-progress',(fraction*100).toFixed(2)+'%');
   const note=firstLoad?'Connecting to the airfield'
     :!online?'Last known flight state'
     :landed?'Specimen ready to view'
