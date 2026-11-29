@@ -108,7 +108,7 @@ export async function drawSpecimen(canvas,flight,events) {
   c.drawImage(paper,(w-pw)/2,92);c.fillStyle='#c9c7a9';c.font='17px monospace';c.fillText('LEAFUP   /   HERBARIUM',55,65);
   c.textAlign='right';c.fillText('SPECIMEN '+serial(flight.id),w-55,65);c.textAlign='left';
   c.fillStyle='#f2ecd6';c.font='italic 58px Georgia';c.fillText('Flight '+serial(flight.id),55,610);
-  c.font='20px monospace';c.fillStyle='#dacb98';c.fillText(flightTime(flight.deadline-flight.started)+' AIRTIME    /    '+flight.gusts+' GUST'+(flight.gusts===1?'':'S'),56,663);
+  c.font='20px monospace';c.fillStyle='#dacb98';c.fillText(flightTime(flight.deadline-flight.started)+' AIRTIME    /    '+flight.gusts+' GUST'+(flight.gusts===1?'':'S')+'    /    '+flight.pilots+' PILOT'+(flight.pilots===1?'':'S'),56,663);
   c.fillStyle='#bfc3ae';c.font='17px monospace';c.fillText('Last gust by '+flight.lastName,56,715);
   c.textAlign='right';c.fillText(new Date(flight.deadline).toISOString().slice(0,10)+' UTC',w-55,715);c.textAlign='left';
 }

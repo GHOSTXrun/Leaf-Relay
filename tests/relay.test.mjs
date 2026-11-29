@@ -31,11 +31,11 @@ test('two independent pilots alternate; refresh, rename and retries preserve the
   assert.equal((await x.blow(b)).status,200);x.time+=1000;
   assert.equal((await x.blow(a)).status,200);
   const {flight,events}=await (await x.req('flights/1',b)).json();
-  assert.equal(flight.gusts,3);assert.equal(events[0].name,'Maple');
+  assert.equal(flight.gusts,3);assert.equal(flight.pilots,2);assert.equal(events[0].name,'Maple');
   assert.equal(events[1].height,altitude(events[0],events[1].at));
-  assert.equal((await (await x.req('archive')).json()).flights.length,0);
+  assert.equal((await (await x.req('archive')).json()).leaves,0);
   x.time=flight.deadline;
-  assert.equal((await (await x.req('archive')).json()).flights.length,1);
+  assert.equal((await (await x.req('archive')).json()).leaves,1);
   assert.equal((await x.blow(b,1)).status,409);
   assert.equal((await x.blow(a,2)).status,200);
   assert.equal((await (await x.req('flights/1',b)).json()).flight.gusts,3);x.db.close();
@@ -71,6 +71,7 @@ test('archived flights survive restart, paginate without duplicates, keep origin
     x.db.close();x=harness(path);x.time+=1800000;
     const first=await (await x.req('archive')).json(),second=await (await x.req('archive?before='+first.flights.at(-1).id)).json();
     assert.equal(first.more,true);assert.equal(second.more,false);
+    assert.equal(first.leaves,14);assert.equal(second.leaves,14);
     assert.deepEqual([...first.flights,...second.flights].map(f=>f.id),Array.from({length:14},(_,i)=>14-i));
     assert.equal((await (await x.req('flights/1')).json()).flight.landed,true);x.db.close();
   }finally{rmSync(folder,{recursive:true,force:true});}

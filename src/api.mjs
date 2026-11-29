@@ -33,7 +33,9 @@ async function detail(db, id, now, token) {
   const stride = Math.max(1, Math.ceil(row.steps / 200));
   const events = await db.prepare('SELECT ' + eventFields + ' FROM gusts WHERE flight=? AND ((step-1)%?=0 OR step=?) ORDER BY step')
     .bind(id, stride, row.steps).all();
-  return response({now, flight:publicFlight(row, token, now), events:events.results});
+  const { pilots } = await db.prepare('SELECT COUNT(DISTINCT player) AS pilots FROM gusts WHERE flight=? AND step<=?')
+    .bind(id, row.steps).first();
+  return response({now, flight:{...publicFlight(row, token, now), pilots}, events:events.results});
 }
 export async function api(req, db, clock = Date.now) {
   const url = new URL(req.url);
@@ -47,7 +49,8 @@ export async function api(req, db, clock = Date.now) {
     const before = Number(url.searchParams.get('before') || Number.MAX_SAFE_INTEGER);
     if (!Number.isSafeInteger(before) || before < 1) return response({error:'Invalid page.'},400);
     const rows = (await db.prepare('SELECT * FROM flights WHERE deadline<=? AND flight<? ORDER BY flight DESC LIMIT 13').bind(now,before).all()).results;
-    return response({flights:rows.slice(0,12).map(r=>publicFlight(r,null,now)),more:rows.length>12});
+    const { leaves } = await db.prepare('SELECT COUNT(*) AS leaves FROM flights WHERE deadline<=?').bind(now).first();
+    return response({flights:rows.slice(0,12).map(r=>publicFlight(r,null,now)),more:rows.length>12,leaves});
   }
   const token = await identity(req);
   if (method === 'GET' && /^\/api\/flights\/[1-9]\d{0,12}$/.test(path)) return detail(db,Number(path.split('/').pop()),now,token);

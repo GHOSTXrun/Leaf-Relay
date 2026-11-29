@@ -52,7 +52,7 @@ function update(){
   if(key!==stamp){
     stamp=key;
     $('flight-id').textContent=serial(flight?.id||1);
-    $('gust-text').textContent=!online&&!firstLoad?'Reconnect':sending?'Sending…':held?'Pass the turn':landed?'Start next flight':'Send a gust';
+    $('gust-text').textContent=!online&&!firstLoad?'Reconnect':sending?'Sending…':held?'Invite a pilot':landed?'Start next flight':'Send a gust';
     $('gust').disabled=firstLoad||sending;
     $('flight-status').textContent=firstLoad?'Tuning in':!online?'Offline':landed?'Landed':flying?'Airborne':'Standby';
     $('flight-note').textContent=firstLoad?'Connecting to the airfield':!online?'Last known flight state':landed?'Specimen ready to view':held?'Waiting for another pilot':flying?'Open for your gust':'Waiting for the first gust';
@@ -94,17 +94,26 @@ function windSound(){
   src.connect(filter).connect(gain).connect(ctx.destination);src.start();
 }
 $('sound').onclick=()=>{audioOn=!audioOn;try{localStorage.setItem('leafup-sound',audioOn?'yes':'no');}catch{}drawSound();unlockAudio();windSound();};
-function targetUrl(id){const u=new URL('/',location.href);if(id)u.searchParams.set('flight',id);return u.href;}
+function targetUrl(id){const u=new URL(location.pathname,location.origin);if(id)u.searchParams.set('flight',id);return u.href;}
 async function copyLink(id){
   const url=targetUrl(id);
   try{await navigator.clipboard.writeText(url);toast('Flight link copied.');}
   catch{$('manual-link').value=url;if(!$('copy-dialog').open)$('copy-dialog').showModal();$('manual-link').select();}
 }
+async function shareFlight(id, landed = false){
+  const data = {title:'LEAFUP', url:targetUrl(id)};
+  if(id) data.text = landed ? 'View our LEAFUP specimen.' : 'Take the next turn in my LEAFUP relay.';
+  if(navigator.share){
+    try{await navigator.share(data);return;}
+    catch(error){if(error.name==='AbortError')return;}
+  }
+  await copyLink(id);
+}
 async function send(){
   if(firstLoad||sending)return;
   unlockAudio();
   if(!online){await sync(true);if(!online)toast('Airfield unavailable. Tap again to reconnect.');return;}
-  if(active()&&flight.mine){await copyLink(flight.id);return;}
+  if(active()&&flight.mine){await shareFlight(flight.id);return;}
   sending=true;update();
   const id=nextId();
   if(!pendingKey||pendingKey.flight!==id)pendingKey={flight:id,key:crypto.randomUUID()};
@@ -113,7 +122,7 @@ async function send(){
   }catch(e){if(e.status&&e.status<500)pendingKey=null;if(e.status===401)pilot='';toast(e.message||'Could not send the gust.');}
   finally{await sync(true);sending=false;update();}
 }
-$('gust').onclick=send;$('share').onclick=()=>copyLink(flight?.id||0);
+$('gust').onclick=send;$('share').onclick=()=>shareFlight(flight?.id||0, Boolean(flight&&!active()));
 window.addEventListener('keydown',e=>{
   if(e.code==='Space'&&deck&&!document.querySelector('dialog[open]')&&!e.target.closest('input,button,a,textarea')){
     e.preventDefault();if(!e.repeat)send();
@@ -136,9 +145,14 @@ document.querySelectorAll('dialog').forEach(d=>{
 });
 $('name-form').onsubmit=async e=>{e.preventDefault();try{await join();const r=await api('name',{name:$('pilot-name').value});pilot=r.name;$('name-status').textContent='Saved for your next gust.';}catch(err){$('name-status').textContent=err.message;}};
 function littleLeaf(){const img=new Image();img.src='/assets/maple.webp';img.alt='';return img;}
+function updateTree(leaves){
+  const label = `${leaves} ${leaves===1?'leaf':'leaves'} on the community tree`;
+  $('tree-count').textContent=label;
+  $('archive-tree-count').textContent=label;
+}
 async function refreshPeek(){
   try{
-    const {flights}=await api('archive');const f=flights[0];if((f?.id||0)===peekId)return;
+    const {flights,leaves}=await api('archive');updateTree(leaves);const f=flights[0];if((f?.id||0)===peekId)return;
     peekId=f?.id||0;const box=$('archive-peek');box.replaceChildren(littleLeaf());
     if(!f){box.append(node('span','','Every landed leaf becomes a specimen.'));return;}
     const link=node('button','','Specimen '+serial(f.id)+' · '+flightTime(f.deadline-f.started)+' aloft');link.onclick=()=>openSpec(f.id);box.append(link);
@@ -152,6 +166,7 @@ async function loadCollection(reset){
   try{
     const page=await api('archive'+(archiveCursor?'?before='+archiveCursor:''));
     if(generation!==archiveGeneration)return;
+    updateTree(page.leaves);
     const box=$('collection');if(reset)box.replaceChildren();
     if(!page.flights.length&&reset){
       const empty=node('div','archive-empty');empty.append(littleLeaf(),node('h2','','The first page is blank.'),node('p','','Start a flight and let it land to press the first specimen.'));box.append(empty);
@@ -168,14 +183,14 @@ async function openSpec(id){
   const token=++specToken;
   try{
     const data=await api('flights/'+id);if(token!==specToken)return;
-    if(!data.flight.landed){navigate('deck');toast('You are watching flight '+serial(id)+'.');return;}
+    if(!data.flight.landed){navigate('deck');toast('Flight '+serial(id)+' is airborne. Send a gust to take your turn.');return;}
     $('spec-title').textContent='Flight '+serial(id);await drawSpecimen($('print'),data.flight,data.events);
     if(token!==specToken)return;
     compiled=id;if(!$('specimen').open)$('specimen').showModal();
   }catch(e){toast(e.message);}
 }
 $('download').onclick=()=>{$('print').toBlob(blob=>{if(!blob)return;const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='LEAFUP-specimen-'+serial(compiled)+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);},'image/png');};
-$('spec-link').onclick=()=>copyLink(compiled);
+$('spec-link').onclick=()=>shareFlight(compiled,true);
 let lastReadout=0;
 function frame(t){if(deck&&!document.hidden){sky.draw(t,flight,now());if(t-lastReadout>110){update();lastReadout=t;}}requestAnimationFrame(frame);}
 requestAnimationFrame(frame);
