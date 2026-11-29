@@ -6,7 +6,7 @@
   "d1_databases": [{
     "binding": "DB",
     "database_name": "leafup-flights",
-    "database_id": "REPLACE_WITH_YOUR_D1_DATABASE_ID",
+    "database_id": "c4cfa6aa-dbcd-47eb-bd58-92a2e43fb816",
     "migrations_dir": "drizzle"
   }]
 }
