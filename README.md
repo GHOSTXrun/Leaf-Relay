@@ -60,6 +60,10 @@ Use two separate browser profiles to verify: send a gust, copy the invitation li
 - https://developers.cloudflare.com/workers/wrangler/configuration/
 
 
+## Community contribution review
+
+Players can submit public evidence using the [community contribution form](https://github.com/GHOSTXrun/Leaf-Relay/issues/new?template=community-contribution.yml). Review the evidence, check for duplicate submissions, and record the decision on the issue. Submissions can be reviewed before treasury activation. After activation, any approved payout goes through the rewards wallet. Confirm the recipient's public address directly and record the finalized transaction in the corresponding treasury batch.
+
 ## Community treasury operation
 
 The treasury page at `/treasury.html` starts pending. Publish the mint, rewards wallet, buyback wallet, beneficiary, fee split in basis points and lock duration in `public/treasury.js` after approving the policy. Use public addresses only.
