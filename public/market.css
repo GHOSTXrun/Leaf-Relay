@@ -22,10 +22,9 @@
 @media(max-width:610px){.market-explainer{grid-template-columns:1fr}.market-site .mast nav a{font-size:.83rem}}
 @media(prefers-reduced-motion:reduce){#market-leaf{transition:none}#market-leaf.market-wind{animation:none}}
 
-.market-site {font-family:"Microsoft YaHei","PingFang SC",var(--sans)}
 .market-site .mast nav a {white-space:nowrap}
 .market-intro .market-kicker {color:#8c3026;font-size:.82rem;font-weight:700;letter-spacing:.12em}
-.market-site .market-intro h1 {font-family:Georgia,"Songti SC","SimSun",serif;font-size:clamp(46px,5.5vw,83px);line-height:1.16;letter-spacing:-.065em;text-wrap:initial}
+.market-site .market-intro h1 {font-family:Georgia,serif;font-size:clamp(46px,5.5vw,83px);line-height:1.16;letter-spacing:-.065em;text-wrap:initial}
 .market-site .market-intro h1 em {font-style:normal}
 .market-intro strong {color:var(--cream)}
 .market-site .market-intro p:not(.market-kicker) {max-width:42ch}

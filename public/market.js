@@ -5,11 +5,11 @@ const dollars = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'U
 const count = new Intl.NumberFormat('en-US');
 let lastHolders = null;
 const statuses = {
-  prelaunch: '等待代币上线',
-  'awaiting-data': '等待接入行情',
-  unavailable: '行情暂不可用',
-  stale: '显示上次可用数据',
-  live: '行情已接入',
+  prelaunch: 'Awaiting token launch',
+  'awaiting-data': 'Data feed pending',
+  unavailable: 'Market data unavailable',
+  stale: 'Showing last available data',
+  live: 'Market data active',
 };
 
 function render(data) {
@@ -26,12 +26,12 @@ function render(data) {
   const altitude = Math.min(1, Math.log10(1 + data.marketCap / 1000) / 5);
   $('market-scene').style.setProperty('--leaf-height', (77 - altitude * 61) + '%');
   const checked = new Date(data.checkedAt);
-  $('market-check').textContent = 'Birdeye · 最近检查 ' + checked.toLocaleTimeString();
+  $('market-check').textContent = 'Birdeye · Last checked ' + checked.toLocaleTimeString('en-US');
   $('market-check').hidden = false;
 }
 
 function renderHolders(data) {
-  const label = data.status==='stale' ? '显示上次可用的持仓快照' : statuses[data.status];
+  const label = data.status==='stale' ? 'Showing the last available holder snapshot' : statuses[data.status];
   $('holder-state').textContent = label;
   if (!Array.isArray(data.wallets) || !Number.isSafeInteger(data.holders)) return;
   $('market-holders').textContent = count.format(data.holders);
@@ -55,17 +55,17 @@ function renderHolders(data) {
   });
   $('holder-rows').replaceChildren(...rows);
   $('holder-table').hidden = !rows.length;
-  if (data.status==='live') $('holder-state').textContent = rows.length ? '按持仓量排列' : '暂无持币地址';
+  if (data.status==='live') $('holder-state').textContent = rows.length ? 'Ranked by token balance' : 'No holder wallets yet';
 }
 
 function renderActivity() {
-  const names = {feeClaim:'手续费领取',reward:'社区奖励',buyback:'回购',lock:'锁仓'};
+  const names = {feeClaim:'Creator fee claim',reward:'Community reward',buyback:'Buyback',lock:'Token lock'};
   const records = [...batches].reverse().flatMap(batch=>Object.entries(names)
     .filter(([field])=>/^[1-9A-HJ-NP-Za-km-z]{87,88}$/.test(batch[field]??''))
     .map(([field,label])=>{
       const row = document.createElement('li'), text = document.createElement('span'), link = document.createElement('a');
       text.textContent = label + ' · ' + batch.label;
-      link.textContent = '链上交易 ↗';
+      link.textContent = 'View transaction ↗';
       link.href = 'https://explorer.solana.com/tx/' + encodeURIComponent(batch[field]);
       row.append(text,link);
       return row;
