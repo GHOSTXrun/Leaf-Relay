@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 const root = new URL('../',import.meta.url);
 const source = f => fs.readFileSync(new URL(f,root),'utf8');
+const configuredMint = JSON.parse(source('wrangler.jsonc')).vars?.PUMPFUN_MINT || '';
 const types = {html:'text/html; charset=utf-8',css:'text/css; charset=utf-8',js:'text/javascript; charset=utf-8',webp:'image/webp',jpg:'image/jpeg',svg:'image/svg+xml',woff2:'font/woff2'};
 const assets={};
 function addDirectory(path='') {
@@ -17,15 +18,16 @@ files += '\n'+source('src/market.mjs').replaceAll('export async function ','asyn
 const handler = `
 export default { async fetch(request, env) {
   const path = new URL(request.url).pathname;
+  const mint = env.PUMPFUN_MINT || CONFIGURED_MINT;
+  const marketEnv = {PUMPFUN_MINT:mint,BIRDEYE_API_KEY:env.BIRDEYE_API_KEY};
   try {
     if (path === '/api/project' && request.method === 'GET') {
-      const mint = env.PUMPFUN_MINT || '';
       return response({mint: /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(mint) ? mint : null});
     }
-    if (path === '/api/market' && request.method === 'GET') return response(await marketSnapshot(env));
+    if (path === '/api/market' && request.method === 'GET') return response(await marketSnapshot(marketEnv));
     if (path === '/api/holders' && request.method === 'GET') {
       const offset = Number(new URL(request.url).searchParams.get('offset')||0);
-      const page = await holderSnapshot(env,undefined,undefined,offset);
+      const page = await holderSnapshot(marketEnv,undefined,undefined,offset);
       return response(page,page.status==='invalid-page'?400:200);
     }
     if (path.startsWith('/api/')) return await api(request,env.DB);
@@ -36,7 +38,6 @@ export default { async fetch(request, env) {
     const asset = ASSETS[practice ? '/' : home ? '/market.html' : path];
     if (!Array.isArray(asset)) return new Response('Not found',{status:404});
     let body = request.method==='HEAD' ? null : asset[1] ? Uint8Array.from(atob(asset[2]), c => c.charCodeAt(0)) : asset[2];
-    const mint = env.PUMPFUN_MINT || '';
     if (body && (home && !practice || path==='/market.html') && /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(mint)) {
       const shortMint = mint.slice(0,5)+'…'+mint.slice(-5);
       body = body.replace('id="sidebar-ca" disabled>CA: TBA',
@@ -51,5 +52,5 @@ export default { async fetch(request, env) {
 } };
 `;
 fs.mkdirSync(new URL('dist/server/',root),{recursive:true});
-fs.writeFileSync(new URL('dist/server/index.js',root),'const ASSETS = '+JSON.stringify(assets)+';\n'+files+handler);
+fs.writeFileSync(new URL('dist/server/index.js',root),'const ASSETS = '+JSON.stringify(assets)+';\nconst CONFIGURED_MINT = '+JSON.stringify(configuredMint)+';\n'+files+handler);
 console.log('Built flight worker and '+Object.keys(assets).length+' assets.');
