@@ -3,8 +3,8 @@ import { batches } from './treasury-data.js';
 const $ = id => document.getElementById(id);
 const dollars = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
 const count = new Intl.NumberFormat('en-US');
-let tokenMint = '';
 const caButton = $('sidebar-ca');
+let tokenMint = caButton.dataset.mint || '';
 const caStatus = $('sidebar-ca-status');
 caButton.onclick = async () => {
   if (!tokenMint) return;
