@@ -35,7 +35,17 @@ export default { async fetch(request, env) {
     const practice = path === '/relay' || (home && (params.has('flight') || params.has('invite')));
     const asset = ASSETS[practice ? '/' : home ? '/market.html' : path];
     if (!Array.isArray(asset)) return new Response('Not found',{status:404});
-    const body = request.method==='HEAD' ? null : asset[1] ? Uint8Array.from(atob(asset[2]), c => c.charCodeAt(0)) : asset[2];
+    let body = request.method==='HEAD' ? null : asset[1] ? Uint8Array.from(atob(asset[2]), c => c.charCodeAt(0)) : asset[2];
+    const mint = env.PUMPFUN_MINT || '';
+    if (body && (home && !practice || path==='/market.html') && /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(mint)) {
+      const shortMint = mint.slice(0,5)+'…'+mint.slice(-5);
+      body = body.replace('id="sidebar-ca" disabled>CA: TBA',
+        'id="sidebar-ca" data-mint="'+mint+'" title="'+mint+'" aria-label="Copy token contract address">CA: '+shortMint)
+        .replace('id="market-coin" class="gust" hidden','id="market-coin" class="gust" href="https://pump.fun/coin/'+mint+'"')
+        .replace('id="market-address" class="market-address" hidden','id="market-address" class="market-address"')
+        .replace('<code id="market-mint"></code>','<code id="market-mint">'+mint+'</code>')
+        .replace('role="status">Awaiting token launch</span>','role="status">Waiting for market data</span>');
+    }
     return new Response(body,{headers:{'content-type':asset[0],'x-content-type-options':'nosniff','cache-control':'no-cache'}});
   } catch(e) { console.error('Flight service error',e.message); return response({error:'The airfield is reconnecting. Please retry.'},503); }
 } };
